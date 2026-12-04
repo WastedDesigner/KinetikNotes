@@ -1,8 +1,8 @@
-self-test 3.0.0 2026-12-04T21:32:49
+self-test 3.0.0 2026-12-04T21:36:24
 ok   5 notes loaded (5)
 ok   note windows shown (4)
 ok   due reminder fired
-shot 01-desktop.png 1014x457
+shot 01-desktop.png 1022x465
 shot 02-library.png 1044x788
 shot 03-settings.png 1044x788
 shot 04-quick-note.png 600x307
@@ -17,5 +17,5 @@ ok   save body keeps front matter
 ok   weekly reminder moved on
 ok   pop-up closed
 ok   quick note saved with reminder
-shot 09-desktop-after.png 1014x457
+shot 09-desktop-after.png 1022x465
 PASS
