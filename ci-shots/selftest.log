@@ -1,21 +1,32 @@
-self-test 3.0.0 2026-12-04T21:36:24
+self-test 3.0.0 2026-12-04T21:50:53
 ok   5 notes loaded (5)
 ok   note windows shown (4)
 ok   due reminder fired
 shot 01-desktop.png 1022x465
 shot 02-library.png 1044x788
 shot 03-settings.png 1044x788
-shot 04-quick-note.png 600x307
-shot 05-reminder.png 380x377
-shot 06-attach.png 460x323
+shot 04-quick-note.png 600x284
+shot 05-reminder.png 380x376
+shot 06-attach.png 460x311
 ok   reminder pop-up open
-shot 07-toast.png 330x223
+shot 07-toast.png 330x220
 ok   tick a task
 ok   tick written to the file
-shot 08-editing.png 300x221
+shot 08-editing.png 300x209
 ok   save body keeps front matter
 ok   weekly reminder moved on
 ok   pop-up closed
 ok   quick note saved with reminder
 shot 09-desktop-after.png 1022x465
+shot theme-runner-dark-desktop.png 1022x465
+shot theme-runner-dark-library.png 1044x788
+shot theme-runner-light-desktop.png 1022x465
+shot theme-runner-light-library.png 1044x788
+shot theme-runner-cyan-desktop.png 1022x465
+shot theme-runner-cyan-library.png 1044x788
+shot theme-signal-dark-desktop.png 1022x465
+shot theme-signal-dark-library.png 1044x788
+shot theme-signal-light-desktop.png 1022x465
+shot theme-signal-light-library.png 1044x788
+ok   themes applied in turn
 PASS
