@@ -1,0 +1,500 @@
+using System;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using ICSharpCode.AvalonEdit;
+using KinetikNotes.Core;
+using Forms = System.Windows.Forms;
+
+namespace KinetikNotes
+{
+    /// <summary>One note on the desktop: a borderless card that snaps, rolls up, edits in place and shows reminders.</summary>
+    public partial class NoteWindow : Window
+    {
+        public const double Inset = 10;
+        public const double Inset2 = 20;
+        public const double MinCardWidth = 200;
+
+        readonly NoteManager mgr;
+        NoteFile note;
+        TextEditor? editor;
+        bool editing, dirty, closingForGood, changedElsewhere;
+        string editRevision = "";
+        readonly DispatcherTimer autosave;
+
+        // dragging
+        bool dragging;
+        Point dragStartMouse, dragStartPos;
+        double lastLeft, lastTop;
+
+        public bool IsEditing => editing;
+        string NoteKey => note.Key;
+
+        public NoteWindow(NoteManager manager, NoteFile n)
+        {
+            InitializeComponent();
+            mgr = manager;
+            note = n;
+            autosave = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+            autosave.Tick += (s, e) => { autosave.Stop(); Save(); };
+            SourceInitialized += (s, e) => Native.MakeToolWindow(this);
+            Activated += (s, e) => { BracketTopLeft.Visibility = BracketBottomRight.Visibility = Visibility.Visible; };
+            Deactivated += (s, e) =>
+            {
+                BracketTopLeft.Visibility = BracketBottomRight.Visibility = Visibility.Hidden;
+                if (editing) EndEdit();
+                if (note.Doc.Attach.Length > 0) Dispatcher.BeginInvoke(new Action(() => mgr.UpdateVisibility(NoteKey)), DispatcherPriority.Background);
+            };
+            Header.MouseLeftButtonDown += Header_Down;
+            Header.MouseMove += Header_Move;
+            Header.MouseLeftButtonUp += Header_Up;
+            Header.MouseRightButtonUp += (s, e) => { ShowMenu(); e.Handled = true; };
+            ViewScroll.MouseDoubleClick += (s, e) => { if (!note.Doc.Locked && e.ChangedButton == MouseButton.Left) BeginEdit(false); };
+            PreviewKeyDown += OnKey;
+            Render();
+        }
+
+        public Box CardBox
+        {
+            get
+            {
+                double w = (ActualWidth > 0 ? ActualWidth : Width) - Inset2;
+                double h = (ActualHeight > 0 ? ActualHeight : (double.IsNaN(Height) ? 200 : Height)) - Inset2;
+                return new Box(Left + Inset, Top + Inset, Math.Max(0, w), Math.Max(0, h));
+            }
+        }
+
+        // ------------------------------------------------------------------ showing the note
+
+        public void Refresh(NoteFile n)
+        {
+            bool same = n.Revision == note.Revision;
+            note = n;
+            if (editing)
+            {
+                if (n.Revision != editRevision && !same)
+                {
+                    changedElsewhere = true;
+                    ShowBanner("This note just changed in another app. When you finish, your version is kept as a separate note.");
+                }
+                RefreshChrome();
+                return;
+            }
+            if (!same) Render(); else RefreshChrome();
+        }
+
+        void Render()
+        {
+            RefreshChrome();
+            if (editing) return;
+            ViewPanel.Children.Clear();
+            foreach (var el in MarkdownView.Build(note, mgr.Settings.FontSize, line => mgr.ToggleTask(NoteKey, line), note.Doc.Locked))
+                ViewPanel.Children.Add(el);
+            if (ViewPanel.Children.Count == 0)
+                ViewPanel.Children.Add(new TextBlock { Text = "Empty note. Double-click to write.", Foreground = (Brush)FindResource("Muted"), FontSize = 13 });
+        }
+
+        public void RefreshChrome()
+        {
+            var d = note.Doc;
+            var place = mgr.Place(NoteKey);
+            bool due = mgr.IsDue(NoteKey);
+            IndexText.Text = "N°" + place.Number.ToString("00");
+            TitleText.Text = d.Title.ToUpperInvariant();
+            ColourRule.Background = Palette.Brush(d.Color);
+            Opacity = mgr.Settings.Opacity / 100.0;
+            Shadow.Opacity = mgr.Settings.Shadows ? 0.45 : 0;
+
+            var onAccent = (Brush)FindResource("OnAccent");
+            Header.Background = due ? (Brush)FindResource("Accent") : Brushes.Transparent;
+            TitleText.Foreground = due ? onAccent : (Brush)FindResource("Ink");
+            IndexText.Foreground = due ? onAccent : (Brush)FindResource("Muted");
+            BellIcon.Visibility = due ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var b in new[] { TopButton, RollButton, MenuButton, HideButton }) b.Foreground = due ? onAccent : (Brush)FindResource("Muted");
+            if (!due && d.OnTop) TopButton.Foreground = (Brush)FindResource("Accent");
+            if (due) TitleText.Text = "DUE NOW · " + (d.Remind?.ToString("HH:mm") ?? "") + " · " + d.Title.ToUpperInvariant();
+            DueBar.Visibility = due && !place.Rolled ? Visibility.Visible : Visibility.Collapsed;
+
+            AttachStrip.Visibility = d.Attach.Length > 0 && !place.Rolled ? Visibility.Visible : Visibility.Collapsed;
+            AttachText.Text = "Attached to " + AttachRule.Describe(d.Attach);
+
+            var body = place.Rolled ? Visibility.Collapsed : Visibility.Visible;
+            BodyHost.Visibility = body;
+            Footer.Visibility = body;
+            Grip.Visibility = body == Visibility.Visible && !d.Locked ? Visibility.Visible : Visibility.Collapsed;
+            RollIcon.RenderTransform = place.Rolled ? new RotateTransform(180, 7, 4) : Transform.Identity;
+            RollButton.ToolTip = place.Rolled ? "Unroll" : "Roll up";
+            Header.Cursor = d.Locked ? Cursors.Arrow : Cursors.SizeAll;
+
+            FooterLeft.Text = d.Tasks > 0 ? $"{d.DoneTasks} / {d.Tasks} done" : d.Tags.Count > 0 ? string.Join("  ", d.Tags.Take(3).Select(t => "#" + t)) : (note.Folder.Length > 0 ? note.Folder : "");
+            string right;
+            if (d.Locked) right = "Locked";
+            else if (d.Remind.HasValue && !due) right = "Remind " + Reminders.Describe(d.Remind.Value, DateTime.Now) + (d.Repeat.Length > 0 ? " · " + d.Repeat : "");
+            else if (d.Due.HasValue) right = "Due " + d.Due.Value.ToString("ddd d MMM");
+            else right = "Edited " + Friendly(note.Modified);
+            if (mgr.GroupSize(NoteKey) > 1) right = "Group · " + right;
+            FooterRight.Text = right;
+            Topmost = d.OnTop || d.Attach.Length > 0 || due;
+        }
+
+        static string Friendly(DateTime t)
+        {
+            var now = DateTime.Now;
+            if (t.Date == now.Date) return t.ToString("HH:mm");
+            if (t.Date == now.Date.AddDays(-1)) return "yesterday";
+            if (t > now.AddDays(-6)) return t.ToString("ddd");
+            return t.ToString("d MMM");
+        }
+
+        void ShowBanner(string? text)
+        {
+            Banner.Visibility = text == null ? Visibility.Collapsed : Visibility.Visible;
+            BannerText.Text = text ?? "";
+        }
+
+        public void Flash()
+        {
+            var anim = new System.Windows.Media.Animation.DoubleAnimation(0.3, 1, TimeSpan.FromMilliseconds(350)) { AutoReverse = false };
+            Card.BeginAnimation(OpacityProperty, anim);
+        }
+
+        // ------------------------------------------------------------------ editing
+
+        public void BeginEdit(bool selectAll)
+        {
+            if (editing || note.Doc.Locked) return;
+            if (editor == null)
+            {
+                editor = new TextEditor
+                {
+                    Background = (Brush)FindResource("Well"),
+                    Foreground = (Brush)FindResource("Ink"),
+                    FontFamily = (FontFamily)FindResource("BodyFont"),
+                    FontSize = mgr.Settings.FontSize,
+                    WordWrap = true,
+                    ShowLineNumbers = false,
+                    Padding = new Thickness(12, 10, 12, 10),
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                    MinHeight = 120,
+                };
+                editor.Options.EnableHyperlinks = false;
+                editor.Options.EnableEmailHyperlinks = false;
+                editor.Options.ConvertTabsToSpaces = true;
+                editor.Options.IndentationSize = 2;
+                editor.TextArea.Caret.CaretBrush = (Brush)FindResource("Ink");
+                editor.TextArea.SelectionBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xD4, 0x00));
+                editor.TextArea.SelectionForeground = null;
+                editor.TextArea.SelectionBorder = null;
+                editor.TextChanged += (s, e) => { if (editing) { dirty = true; autosave.Stop(); autosave.Start(); } };
+                editor.TextArea.PreviewKeyDown += Editor_Key;
+                EditorHost.Content = editor;
+            }
+            editor.SyntaxHighlighting = MarkdownHighlighting.For(mgr.Settings.Accent);
+            editRevision = note.Revision;
+            changedElsewhere = false;
+            editor.Text = note.Doc.Body;
+            dirty = false;
+            editing = true;
+            ViewScroll.Visibility = Visibility.Collapsed;
+            EditorHost.Visibility = Visibility.Visible;
+            Activate();
+            editor.Focus();
+            if (selectAll) editor.SelectAll(); else editor.CaretOffset = editor.Document.TextLength;
+        }
+
+        public void EndEdit()
+        {
+            if (!editing) return;
+            autosave.Stop();
+            Save();
+            editing = false;
+            changedElsewhere = false;
+            ShowBanner(null);
+            EditorHost.Visibility = Visibility.Collapsed;
+            ViewScroll.Visibility = Visibility.Visible;
+            mgr.Reload(NoteKey);
+            Render();
+            mgr.UpdateVisibility(NoteKey);
+        }
+
+        public void FlushEdits() { if (editing) { autosave.Stop(); Save(); } }
+
+        void Save()
+        {
+            if (!editing || !dirty || editor == null) return;
+            var body = editor.Text;
+            if (changedElsewhere)
+            {
+                mgr.SaveConflictCopy(NoteKey, body);
+                editRevision = note.Revision; changedElsewhere = false; dirty = false;
+                editor.Text = note.Doc.Body; dirty = false;
+                ShowBanner(null);
+                return;
+            }
+            try
+            {
+                editRevision = mgr.SaveBody(NoteKey, editRevision, body);
+                dirty = false;
+            }
+            catch (NoteConflictException)
+            {
+                mgr.SaveConflictCopy(NoteKey, body);
+                dirty = false;
+                mgr.Reload(NoteKey);
+                editRevision = note.Revision;
+            }
+            catch (IOException ex) { ShowBanner("Couldn't save: " + ex.Message); }
+            catch (UnauthorizedAccessException ex) { ShowBanner("Couldn't save: " + ex.Message); }
+        }
+
+        void Editor_Key(object sender, KeyEventArgs e)
+        {
+            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+            if (e.Key == Key.Escape) { EndEdit(); e.Handled = true; }
+            else if (ctrl && e.Key == Key.S) { autosave.Stop(); Save(); e.Handled = true; }
+            else if (ctrl && e.Key == Key.V && Clipboard.ContainsImage() && editor != null)
+            {
+                var md = SavePastedImage();
+                if (md != null) { editor.Document.Insert(editor.CaretOffset, md); }
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && editor != null)
+            {
+                // Continue a list: "- [ ] " after a task, "- " after a bullet; an empty item ends the list.
+                var line = editor.Document.GetLineByOffset(editor.CaretOffset);
+                var text = editor.Document.GetText(line);
+                var m = System.Text.RegularExpressions.Regex.Match(text, @"^(\s*)([-*+])\s+(\[[ xX]\]\s+)?(.*)$");
+                if (m.Success && editor.CaretOffset == line.EndOffset)
+                {
+                    if (m.Groups[4].Value.Length == 0) { editor.Document.Replace(line.Offset, line.Length, ""); e.Handled = true; return; }
+                    var prefix = "\n" + m.Groups[1].Value + m.Groups[2].Value + " " + (m.Groups[3].Success ? "[ ] " : "");
+                    editor.Document.Insert(editor.CaretOffset, prefix);
+                    e.Handled = true;
+                }
+            }
+        }
+
+        void OnKey(object sender, KeyEventArgs e)
+        {
+            if (editing) return;
+            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+            if ((e.Key == Key.Enter || e.Key == Key.F2) && !note.Doc.Locked) { BeginEdit(false); e.Handled = true; }
+            else if (ctrl && e.Key == Key.V && Clipboard.ContainsImage() && !note.Doc.Locked)
+            {
+                var md = SavePastedImage();
+                if (md != null) mgr.Edit(NoteKey, t => t.TrimEnd('\r', '\n') + "\n\n" + md.Trim() + "\n");
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Escape) { mgr.SetVisible(NoteKey, false); e.Handled = true; }
+        }
+
+        /// <summary>Saves the clipboard picture into the notes' assets folder and returns the Markdown that shows it.</summary>
+        string? SavePastedImage()
+        {
+            try
+            {
+                var img = Clipboard.GetImage();
+                if (img == null) return null;
+                var assets = Path.Combine(mgr.Root, "assets");
+                Directory.CreateDirectory(assets);
+                var stem = FileNames.Clean(NoteDocument.StemOf(note.Path)).Replace(' ', '-');
+                var file = Path.Combine(assets, stem + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png");
+                using (var fs = new FileStream(file, FileMode.CreateNew))
+                {
+                    var enc = new PngBitmapEncoder();
+                    enc.Frames.Add(BitmapFrame.Create(img));
+                    enc.Save(fs);
+                }
+                var rel = Path.GetRelativePath(Path.GetDirectoryName(note.Path)!, file).Replace('\\', '/');
+                return "\n![](" + rel + ")\n";
+            }
+            catch (IOException ex) { mgr.Notify("Couldn't paste the picture: " + ex.Message); return null; }
+            catch (System.Runtime.InteropServices.COMException) { return null; }
+        }
+
+        // ------------------------------------------------------------------ moving and resizing
+
+        Point CursorDip()
+        {
+            var p = Forms.Control.MousePosition;
+            var dpi = VisualTreeHelper.GetDpi(this);
+            return new Point(p.X / dpi.DpiScaleX, p.Y / dpi.DpiScaleY);
+        }
+
+        Box WorkArea()
+        {
+            var p = Forms.Control.MousePosition;
+            var wa = Forms.Screen.FromPoint(p).WorkingArea;
+            var dpi = VisualTreeHelper.GetDpi(this);
+            return new Box(wa.X / dpi.DpiScaleX, wa.Y / dpi.DpiScaleY, wa.Width / dpi.DpiScaleX, wa.Height / dpi.DpiScaleY);
+        }
+
+        void Header_Down(object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource is DependencyObject src && FindParent<Button>(src) != null) return;
+            if (e.ClickCount == 2) { RollButton_Click(this, new RoutedEventArgs()); e.Handled = true; return; }
+            Activate();
+            if (note.Doc.Locked) return;
+            dragging = true;
+            dragStartMouse = CursorDip();
+            dragStartPos = new Point(Left, Top);
+            lastLeft = Left; lastTop = Top;
+            Header.CaptureMouse();
+            e.Handled = true;
+        }
+
+        void Header_Move(object sender, MouseEventArgs e)
+        {
+            if (!dragging) return;
+            var now = CursorDip();
+            double left = dragStartPos.X + (now.X - dragStartMouse.X);
+            double top = dragStartPos.Y + (now.Y - dragStartMouse.Y);
+            if (mgr.Settings.Snap && (Keyboard.Modifiers & ModifierKeys.Shift) == 0)
+            {
+                var c = CardBox;
+                var snapped = Snapping.Snap(new Box(left + Inset, top + Inset, c.W, c.H), mgr.CardBoxes(NoteKey), WorkArea(), mgr.Settings.SnapDistance, mgr.Settings.SnapGap);
+                left = snapped.X - Inset; top = snapped.Y - Inset;
+            }
+            Left = left; Top = top;
+            mgr.WindowMoved(NoteKey, this, left - lastLeft, top - lastTop, false);
+            lastLeft = left; lastTop = top;
+        }
+
+        void Header_Up(object sender, MouseButtonEventArgs e)
+        {
+            if (!dragging) return;
+            dragging = false;
+            Header.ReleaseMouseCapture();
+            mgr.WindowMoved(NoteKey, this, 0, 0, true);
+        }
+
+        bool manualHeight;
+        void Grip_DragDelta(object sender, DragDeltaEventArgs e)
+        {
+            Width = Math.Max(MinCardWidth + Inset2, Width + e.HorizontalChange);
+            if (Math.Abs(e.VerticalChange) > 0.5)
+            {
+                if (SizeToContent != SizeToContent.Manual) { var h = ActualHeight; SizeToContent = SizeToContent.Manual; Height = h; }
+                Height = Math.Max(110, Height + e.VerticalChange);
+                manualHeight = true;
+            }
+        }
+
+        void Grip_DragCompleted(object sender, DragCompletedEventArgs e)
+        {
+            mgr.WindowResized(NoteKey, this, manualHeight || SizeToContent == SizeToContent.Manual);
+        }
+
+        static T? FindParent<T>(DependencyObject d) where T : DependencyObject
+        {
+            while (d != null && !(d is T)) d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+            return d as T;
+        }
+
+        // ------------------------------------------------------------------ buttons and menu
+
+        void TopButton_Click(object sender, RoutedEventArgs e) => mgr.SetMeta(NoteKey, "ontop", note.Doc.OnTop ? null : "true");
+
+        void RollButton_Click(object sender, RoutedEventArgs e)
+        {
+            var place = mgr.Place(NoteKey);
+            if (editing) EndEdit();
+            place.Rolled = !place.Rolled;
+            if (place.Rolled) SizeToContent = SizeToContent.Height;
+            else if (place.H > 0) { SizeToContent = SizeToContent.Manual; Height = place.H + Inset2; }
+            RefreshChrome();
+            mgr.SaveLayoutSoon();
+        }
+
+        void MenuButton_Click(object sender, RoutedEventArgs e) => ShowMenu(MenuButton);
+
+        void HideButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (editing) EndEdit();
+            mgr.SetVisible(NoteKey, false);
+        }
+
+        void Snooze10_Click(object sender, RoutedEventArgs e) => mgr.Snooze(NoteKey, DateTime.Now.AddMinutes(10));
+        void SnoozeTomorrow_Click(object sender, RoutedEventArgs e) => mgr.Snooze(NoteKey, DateTime.Today.AddDays(1).AddHours(9));
+        void DoneReminder_Click(object sender, RoutedEventArgs e) => mgr.CompleteReminder(NoteKey);
+
+        void ShowMenu(UIElement? target = null)
+        {
+            var d = note.Doc;
+            var m = new ContextMenu();
+            m.Items.Add(Menus.Item("Edit", () => BeginEdit(false), "Enter", enabled: !d.Locked));
+            var colours = new MenuItem { Header = "Colour" };
+            foreach (var c in NoteDocument.Colours)
+            {
+                var name = c;
+                var item = Menus.Item(char.ToUpper(c[0]) + c.Substring(1), () => mgr.SetMeta(NoteKey, "color", name == "white" ? null : name), isChecked: (d.Color ?? "white") == c);
+                item.Icon = null;
+                item.Header = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Children =
+                    {
+                        new Border { Width = 12, Height = 12, Background = Palette.Brush(c), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center },
+                        new TextBlock { Text = char.ToUpper(c[0]) + c.Substring(1), VerticalAlignment = VerticalAlignment.Center }
+                    }
+                };
+                colours.Items.Add(item);
+            }
+            m.Items.Add(colours);
+            m.Items.Add(Menus.Item("Always on top", () => mgr.SetMeta(NoteKey, "ontop", d.OnTop ? null : "true"), isChecked: d.OnTop));
+            m.Items.Add(Menus.Item("Lock", () => mgr.SetMeta(NoteKey, "locked", d.Locked ? null : "true"), isChecked: d.Locked));
+            m.Items.Add(new Separator());
+            m.Items.Add(Menus.Item(d.Remind.HasValue ? "Reminder · " + Reminders.Describe(d.Remind.Value, DateTime.Now) + "…" : "Remind me…", () => new ReminderDialog(mgr, NoteKey) { Owner = this }.ShowDialog()));
+            m.Items.Add(Menus.Item(d.Attach.Length > 0 ? "Attached · change…" : "Attach to app or website…", () => new AttachDialog(mgr, NoteKey) { Owner = this }.ShowDialog()));
+            if (d.Attach.Length > 0) m.Items.Add(Menus.Item("Detach", () => mgr.Attach(NoteKey, null)));
+            if (mgr.GroupSize(NoteKey) > 1) m.Items.Add(Menus.Item("Ungroup", () => mgr.Ungroup(NoteKey)));
+            else m.Items.Add(Menus.Item("Group with touching notes", () => mgr.GroupTouching(NoteKey)));
+            m.Items.Add(new Separator());
+            m.Items.Add(Menus.Item("Show in library", () => mgr.ShowLibrary(NoteKey)));
+            m.Items.Add(Menus.Item("Open in default editor", () => mgr.OpenExternally(NoteKey)));
+            m.Items.Add(Menus.Item("Show in File Explorer", () => mgr.ShowInExplorer(NoteKey)));
+            m.Items.Add(Menus.Item("Copy text", () => { try { Clipboard.SetText(note.Doc.Body); } catch (System.Runtime.InteropServices.COMException) { } }));
+            m.Items.Add(Menus.Item("Duplicate", () => mgr.Duplicate(NoteKey)));
+            m.Items.Add(new Separator());
+            m.Items.Add(Menus.Item("Hide from desktop", () => mgr.SetVisible(NoteKey, false), "Esc"));
+            m.Items.Add(Menus.Item("Delete note…", () =>
+            {
+                if (MessageBox.Show(this, "Delete “" + d.Title + "”?\n\nThe file is moved to the .kinetik-recovery folder beside it, so you can get it back.", "Kinetik Notes", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+                    mgr.Delete(NoteKey);
+            }));
+            if (target != null) { m.PlacementTarget = target; m.Placement = PlacementMode.Bottom; }
+            else m.Placement = PlacementMode.MousePoint;
+            m.IsOpen = true;
+        }
+
+        // ------------------------------------------------------------------ closing
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            if (!closingForGood)
+            {
+                // Alt+F4 hides the note; it stays in the library.
+                e.Cancel = true;
+                if (editing) EndEdit();
+                mgr.SetVisible(NoteKey, false);
+            }
+            base.OnClosing(e);
+        }
+
+        public void CloseForGood()
+        {
+            FlushEdits();
+            closingForGood = true;
+            autosave.Stop();
+            Close();
+        }
+    }
+}

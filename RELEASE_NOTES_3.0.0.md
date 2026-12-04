@@ -1,0 +1,17 @@
+# Kinetik Notes 3.0.0
+
+A rewrite in WPF on .NET 10, with a window per note and the Kinetik Swiss grid look. Notes stay as they were: the same Markdown files and front matter.
+
+New:
+- Every note is its own window: snap to edges and other notes, group snapped notes, roll up, always on top, lock
+- Edit Markdown in place (AvalonEdit) with autosave; paste screenshots into notes
+- Reminders with repeats, snooze and "hide until due"
+- Attach a note to an app or a window title (web pages)
+- Notes library (Ctrl+Alt+L) with filters, folders, tags, search and per-note settings
+- Quick note (Ctrl+Alt+Space) with @time reminders
+
+Kept from 2.x: Markdown folder (with subfolders), ticking tasks, front matter (title, color, pinned, due, tags), Ctrl+Alt+N and Ctrl+Alt+Space, start with Windows, safe writes with a `.kinetik-recovery` copy. The 2.x settings (folder, subfolders, hotkeys, template) are read once on first run.
+
+Dropped from 2.x for now: the board layout (columns of cards in one window), paper and terminal themes, sorting options, the Obsidian mirror folder and the preview window. Open an issue if you miss one.
+
+Core logic is covered by `tests/Core.Tests`.

@@ -4,55 +4,66 @@
 [![License: GPL v3](https://img.shields.io/github/license/WastedDesigner/KinetikNotes)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
-**Kinetik Notes** is a free, open-source **sticky notes widget for Windows 11 and Windows 10** that shows a folder of Markdown files on your desktop, one note per file. Point it at an Obsidian folder (a to-do list, a project folder) and the notes follow it live: edit a file anywhere and the note updates; tick a task on the note and the file changes.
+**Kinetik Notes** is a free, open-source **sticky notes app for Windows 11 and Windows 10**. Every note is a Markdown file in a folder you choose, and every note is its own small window on your desktop: drag it anywhere, snap it to other notes, roll it up, keep it on top, set a reminder on it, or attach it to an app so it only shows while that app is in front.
 
-It's a small portable app with no installer and no account. It's a companion to [Kinetik Stats](https://github.com/WastedDesigner/Kinetik), the taskbar system monitor, and [Kinetik Calendar](https://github.com/WastedDesigner/KinetikCalendar), and shares their look.
-
-![Kinetik Notes in the Pastel paper theme: six notes in three columns with tasks, progress bars, a due date and tags](screenshots/notes.png)
-
-![The same notes in the Navy theme](screenshots/notes-navy.png)
+It's a small app with no account and no cloud. Point it at an Obsidian folder and the notes follow it live. It's part of the Kinetik apps, with [Kinetik Stats](https://github.com/WastedDesigner/Kinetik), and shares their Swiss grid look: black, condensed type, thin rules and one accent colour.
 
 > **About this project:** I made this for my own desktop and decided to share it in case anyone else finds it useful. If you run into a bug or have an idea for a feature, please [open an issue](../../issues).
 
-## What's new in 2.1
+## What's new in 3.0
 
-- **Search:** *Search notes…* in the right-click menu searches the full text of every note (every word has to match; titles and tags count). While it's open the notes on the desktop narrow to the matches.
-- **Preview:** right-click a note → *Preview* shows it rendered: headings, ticked and unticked tasks, bullets, quotes, code, bold, italic and links.
-- **Quick note:** **Ctrl+Alt+Space**, from any app, opens a small window to jot a note. The first line becomes the title and file name; Ctrl+Enter saves.
-- **Copy to another folder:** Settings → General can keep a copy of your notes in another folder, such as an Obsidian vault. A note that was edited in that folder afterwards is never overwritten, and nothing is deleted. Right-click a note → *Export…* saves a single note anywhere.
+Version 3 is a rewrite in WPF. Your notes don't change: same folder, same Markdown, same front matter.
 
-## What's new in 2.0
+- **A window per note.** Each note floats on its own. Notes **snap** to screen edges and to each other (hold Shift to move freely), and notes snapped edge to edge can be **grouped** so they move together.
+- **Edit in place.** Double-click a note (or press Enter) to edit its Markdown, with highlighting. Esc goes back. Changes save as you type. Lists continue when you press Enter.
+- **Paste screenshots.** Ctrl+V with a picture on the clipboard saves it to an `assets` folder and shows it in the note.
+- **Reminders.** One-off or repeating (daily, weekdays, weekly, monthly). When one is due the note's title bar turns solid accent, it comes to the front, and a pop-up offers Snooze 10 min, 1 hour, Tomorrow or Done. A note can also **hide until its reminder**.
+- **Attach a note to an app or page.** The note shows only while that program, or a window whose title matches (browsers put the page title there), is in front. Pick from your open windows, or write a rule such as `figma` or `title:*DVC262*`.
+- **Notes library** (Ctrl+Alt+L): every note in the folder with a big count, filters (on desktop, hidden, always on top, reminders, attached), folders, tags, search, and each note's settings beside the list.
+- **Quick note** (Ctrl+Alt+Space): the first line is the title, `@14:30` or `@tomorrow 9:00` sets a reminder, Ctrl+Enter saves.
+- **Lock** a note against moving and editing, **roll up** a note to its title bar, keep it **always on top**.
+- **Safer saving.** Every write checks the file hasn't changed underneath it. If another editor changed a note while you were typing, your version is kept as a separate note. The replaced version is kept in `.kinetik-recovery`, and deleted notes go there too.
 
-Part of the Kinetik apps, with [Kinetik Stats](https://github.com/WastedDesigner/Kinetik) (the taskbar monitor, called just Kinetik until its v4.0), [Kinetik Hub](https://github.com/WastedDesigner/KinetikHub) and the other desktop widgets.
-
-- **Settings in Kinetik Stats' layout:** a title on each page, rows that join into cards, and switches, drop-downs and buttons in the app theme instead of Windows' own.
-- **App theme:** one theme and accent colour for every Kinetik app's windows and menus: Match Windows, Graphite, OLED black, Midnight, Nord, Mocha, Forest, Light or Paper, with a Sky, Violet, Mint, Amber, Rose or Coral accent or your Windows accent. Pick it in Settings → General, under **App theme** in the right-click menu, in Kinetik Hub or in Kinetik Stats, and every app follows.
-- **Widget themes:** new **OLED black** and **Mocha**, and **Match app theme**, which uses the app theme and accent colour.
-- **New icon** in the Kinetik apps' "Graphite glass" style.
-
-<img src="screenshots/settings.png" alt="Kinetik Notes' settings" width="600">
+Moving from 2.x: Kinetik Notes 3 picks up your notes folder, subfolder setting, hotkeys and template from 2.x the first time it runs. Close 2.x first, as the two share hotkeys. Each note starts on the desktop; hide the ones you don't need from the library.
 
 ## Features
 
-- **One note per Markdown file** in a folder you choose (optionally including subfolders), followed live as files change
-- **Tick off tasks** (`- [ ] …`) right on the note; the change is written back to the file
-- **Task count, progress bar, due dates and tags** on each note
-- **Per-note options in front matter**, so Obsidian sees them too: `color: pink`, `title: …`, `pinned: true`, `due: 2026-10-20`, `tags: [web, marking]`
-- **Sorting** by file name, title, last changed, due date or most open tasks, with pinned notes first
-- **Filtering:** only notes with a tag, hide finished tasks, hide notes whose tasks are all done, hide or collapse individual notes
-- **New notes** from the tray or right-click menu, optionally from a templates folder
-- **Double-click** a note to open it in Obsidian, your default editor or File Explorer
-- **Themes:** pastel and vivid paper, dark themes, or Auto to match Windows; six note colours; custom font, width, columns, rounding and opacity
-- **Show / hide all notes with Ctrl+Alt+N**, lock position, snap to screen edges, run at startup
-- **Settings backup** next to the exe, offered again on a fresh Windows
+- **One note per Markdown file**, followed live as files change anywhere
+- **Tick tasks** (`- [ ] …`) right on the note; the file is updated
+- **Markdown view:** headings, tasks, nested lists, quotes, code, links, `#tags`, pictures
+- **Per-note options in front matter**, so Obsidian sees them too (see below)
+- **Snapping, groups, roll up, always on top, lock, opacity**
+- **Reminders** with repeats and snooze; **attached notes** for apps and web pages
+- **Library** with filters, folders, tags and search
+- **Hotkeys:** Ctrl+Alt+N shows or hides every note, Ctrl+Alt+Space quick note, Ctrl+Alt+L library
+- **Start with Windows**, tray icon (click to show or hide notes, right-click for the menu)
+- **Accent colour:** yellow, cyan, white, orange, green or pink. A solid accent fill always means "due now".
+
+### Front matter
+
+```yaml
+---
+title: Week 50 · Teaching      # otherwise the first heading, then the file name
+color: orange                  # white, yellow, orange, pink, purple, blue, green
+pinned: true                   # first in lists
+ontop: true                    # always on top
+locked: true                   # no moving or editing
+remind: 2026-12-11T14:30       # reminder
+repeat: weekly                 # daily, weekdays, weekly, monthly
+hideuntilremind: true          # keep the note hidden until the reminder
+attach: "title:*DVC262*|figma" # show only while these are in front
+due: 2026-12-20                # a due date (shown in the footer)
+tags: [jmc, marking]
+---
+```
+
+Where each note sits on screen is kept in `%APPDATA%\KinetikNotes`, not in the notes, so moving a note never rewrites its file.
 
 ## Download and use
 
 1. Download `KinetikNotes.zip` from [Releases](../../releases/latest) and extract it anywhere.
-2. Run `KinetikNotes.exe`. It opens Settings so you can choose your notes folder.
-3. Right-click a note or the tray icon for the menu.
-
-Settings are kept in `HKCU\Software\KinetikNotes`. Nothing is sent anywhere: the app only reads and writes the Markdown files in the folder you pick.
+2. Run `KinetikNotes.exe` and choose your notes folder.
+3. Right-click a note's title (or press its ⋯ button) for colours, reminders, attaching and more.
 
 ## Requirements
 
@@ -60,15 +71,21 @@ Windows 10 or 11 (64-bit) with the [.NET 10 Desktop Runtime](https://dotnet.micr
 
 ## Building from source
 
-Needs the .NET 10 SDK: `dotnet publish -c Release -p:PublishSingleFile=true -p:DebugType=none -o .` writes `KinetikNotes.exe` in this folder.
+Needs the .NET 10 SDK on Windows:
 
-`KinetikNotes.exe --demo` runs a separate copy with made-up notes in a temporary folder that reads and saves no settings, which is how the screenshots were made. Add `--theme Navy` (or any theme name) to pick its theme.
+```
+dotnet publish KinetikNotes.csproj -c Release -p:PublishSingleFile=true -p:DebugType=none -o .
+```
 
-## Tests and packaging
+That writes `KinetikNotes.exe` in this folder. The editor uses [AvalonEdit](https://github.com/icsharpcode/AvalonEdit) (MIT), which `dotnet` downloads from NuGet.
 
-`python tests/run-tests.py` runs the regression checks (no window opens). `powershell -File package.ps1 -App KinetikNotes` (after the publish above) makes the release zip, checking every file in it against its SHA-256 hash. The shared support code (`SuiteSupport.cs`) is compiled into the exe, so there's no extra DLL.
+### Code layout
 
-When you tick a task, Kinetik Notes keeps the note's previous version in a `.kinetik-recovery` folder beside it. If the file changed after the note was shown (in Obsidian, say), the tick is refused: refresh and try again.
+- `src/Core`: everything that isn't UI (reading and safely writing notes, front matter, reminders, attach rules, snapping, settings). It has no Windows dependencies.
+- `src/App`: the WPF app. `Theme/Kinetik.xaml` holds the design tokens and control styles; `NoteManager` runs the app; `NoteWindow` is a note on the desktop; `LibraryWindow` is the library; `Panels.cs` has quick note, reminders and attach.
+- `tests/Core.Tests`: checks for the core. Run them on any OS with `dotnet run --project tests/Core.Tests`.
+
+`powershell -File package.ps1 -App KinetikNotes` (after the publish above) makes the release zip, checking every file in it against its SHA-256 hash.
 
 ## License
 
