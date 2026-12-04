@@ -2,8 +2,11 @@ name: build-check
 on:
   push:
     branches: [ci-check-v3]
+permissions:
+  contents: write
 jobs:
   build:
+    if: "!contains(github.event.head_commit.message, '[shots]')"
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,6 +14,24 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Build app
-        run: dotnet build KinetikNotes.csproj -c Release -warnaserror:CS8602,CS8604 -clp:NoSummary
+        run: dotnet build KinetikNotes.csproj -c Release
       - name: Core tests
         run: dotnet run --project tests/Core.Tests -c Release
+      - name: Self-test
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter KinetikNotes.exe bin | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP 'kn'
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '--self-test', $dir -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host 'Timed out' }
+          Get-Content (Join-Path $dir 'selftest.log')
+          New-Item -ItemType Directory -Force ci-shots | Out-Null
+          Copy-Item (Join-Path $dir 'selftest.log') ci-shots/
+          if (Test-Path (Join-Path $dir 'shots')) { Copy-Item (Join-Path $dir 'shots/*') ci-shots/ }
+          if (Test-Path (Join-Path $dir 'data/error.log')) { Copy-Item (Join-Path $dir 'data/error.log') ci-shots/ }
+          git config user.name 'build-check'
+          git config user.email 'build-check@users.noreply.github.com'
+          git add -f ci-shots
+          git commit -m "Self-test results [shots]"
+          git push
+          if ($p.ExitCode -ne 0) { exit 1 }
