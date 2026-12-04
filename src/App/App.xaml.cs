@@ -12,7 +12,9 @@ namespace KinetikNotes
     public partial class App : Application
     {
         public const string Version = "3.0.0";
-        public static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KinetikNotes");
+        static string? dataOverride;
+        public static string DataFolder => dataOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KinetikNotes");
+        public static bool SelfTesting { get; private set; }
         public static string SettingsPath => Path.Combine(DataFolder, "settings.json");
         public static string LayoutPath => Path.Combine(DataFolder, "layout.json");
 
@@ -23,7 +25,14 @@ namespace KinetikNotes
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            single = new Mutex(true, "KinetikNotes.v3.Single", out bool first);
+            if (e.Args.Length >= 2 && e.Args[0] == "--self-test")
+            {
+                // Developer check: runs a copy against a scratch folder, opens every window, saves screenshots, then quits.
+                SelfTesting = true;
+                dataOverride = Path.Combine(e.Args[1], "data");
+                SelfTest.Prepare(e.Args[1]);
+            }
+            single = new Mutex(true, SelfTesting ? "KinetikNotes.v3.SelfTest" : "KinetikNotes.v3.Single", out bool first);
             if (!first)
             {
                 // Already running: ask that copy to open its library, then leave.
@@ -34,12 +43,13 @@ namespace KinetikNotes
             DispatcherUnhandledException += (s, ex) =>
             {
                 Log(ex.Exception);
+                if (SelfTesting) { SelfTest.Fail(ex.Exception); ex.Handled = true; return; }
                 MessageBox.Show("Something went wrong:\n\n" + ex.Exception.Message + "\n\nYour notes are safe. Details were written to " + Path.Combine(DataFolder, "error.log"), "Kinetik Notes", MessageBoxButton.OK, MessageBoxImage.Warning);
                 ex.Handled = true;
             };
 
             var settings = Json.LoadOrNew<AppSettings>(SettingsPath);
-            if (!settings.Migrated2x) Migrate2x(settings);
+            if (!settings.Migrated2x && !SelfTesting) Migrate2x(settings);
             settings.Sanitize();
             ApplyAccent(settings.Accent);
 
@@ -54,6 +64,7 @@ namespace KinetikNotes
             Manager = new NoteManager(settings);
             Manager.Start();
 
+            if (SelfTesting) { SelfTest.Run(Manager); return; }
             var signal = new EventWaitHandle(false, EventResetMode.AutoReset, "KinetikNotes.v3.Wake");
             wake = signal;
             var waiter = new Thread(() =>

@@ -124,6 +124,8 @@ namespace KinetikNotes
         public IEnumerable<string> Folders => store.FolderNames();
         public bool IsShown(string key) => windows.TryGetValue(key, out var w) && w.IsVisible;
         public bool IsDue(string key) => toasts.ContainsKey(key);
+        internal IEnumerable<NoteWindow> OpenWindows => windows.Values;
+        internal NoteWindow? WindowFor(string key) => windows.TryGetValue(key, out var w) ? w : null;
 
         void ApplyChanges(IReadOnlyCollection<string> keys)
         {
@@ -638,6 +640,7 @@ namespace KinetikNotes
 
         static void SetStartup(bool on)
         {
+            if (App.SelfTesting) return;
             try
             {
                 using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
