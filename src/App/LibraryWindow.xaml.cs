@@ -113,28 +113,29 @@ namespace KinetikNotes
                 var b = new Button
                 {
                     Style = (Style)FindResource("RowButton"), Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(7, 4, 7, 4),
-                    BorderThickness = new Thickness(1), BorderBrush = filter == id ? R("Accent") : R("Line3"),
-                    Content = new TextBlock { Text = "#" + t.Key, Style = (Style)FindResource("Mono"), Foreground = filter == id ? R("Accent") : R("Ink2") },
+                    BorderThickness = new Thickness(1), BorderBrush = filter == id ? R("AccentText") : R("Line3"),
+                    Content = new TextBlock { Text = "#" + t.Key, Style = (Style)FindResource("Mono"), Foreground = filter == id ? R("AccentText") : R("Ink2") },
                 };
                 b.Click += (s, e) => SetFilter(id);
                 TagNav.Children.Add(b);
             }
             TagsLabel.Visibility = tags.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            SettingsNav.BorderThickness = new Thickness(2, 0, 0, 0);
-            SettingsNav.BorderBrush = settingsShown ? R("Accent") : Brushes.Transparent;
-            SettingsNav.Background = settingsShown ? R("Panel2") : Brushes.Transparent;
+            SettingsNav.Background = settingsShown ? R("Accent") : Brushes.Transparent;
+            SettingsNav.Foreground = settingsShown ? R("OnAccent") : R("Ink2");
         }
 
+        // The active item is a solid block of the theme colour, as in Kinetik Stats.
         Button NavButton(string name, string count, string id)
         {
             bool on = !settingsShown && filter == id;
+            var fg = on ? R("OnAccent") : R("Ink2");
             var g = new Grid();
-            g.Children.Add(new TextBlock { Text = name, Foreground = on ? R("Ink") : R("Ink2"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 30, 0) });
-            g.Children.Add(new TextBlock { Text = count, Style = (Style)FindResource("Mono"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center });
+            g.Children.Add(new TextBlock { Text = name, Foreground = fg, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 30, 0) });
+            g.Children.Add(new TextBlock { Text = count, Style = (Style)FindResource("Mono"), Foreground = on ? R("OnAccent") : R("Muted"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center });
             var b = new Button
             {
                 Content = g, Style = (Style)FindResource("RowButton"), Padding = new Thickness(10, 8, 10, 8),
-                BorderThickness = new Thickness(2, 0, 0, 0), BorderBrush = on ? R("Accent") : Brushes.Transparent, Background = on ? R("Panel2") : Brushes.Transparent,
+                Background = on ? R("Accent") : Brushes.Transparent,
             };
             b.Click += (s, e) => SetFilter(id);
             return b;
@@ -156,7 +157,7 @@ namespace KinetikNotes
             foreach (var w in new[] { 44.0, -1, 140, 72 })
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = w < 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
 
-            var idx = new TextBlock { Text = place.Number.ToString("00"), Style = (Style)FindResource("Mono"), Foreground = sel ? R("Accent") : R("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            var idx = new TextBlock { Text = place.Number.ToString("00"), Style = (Style)FindResource("Mono"), Foreground = sel ? R("AccentText") : R("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             g.Children.Add(idx);
 
             var title = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 8, 16, 8) };
@@ -265,7 +266,7 @@ namespace KinetikNotes
                 var sw = new Button
                 {
                     Width = 26, Height = 26, Margin = new Thickness(0, 0, 8, 0), Background = Palette.Brush(c), BorderThickness = new Thickness(on ? 2 : 1),
-                    BorderBrush = on ? R("Accent") : R("Line3"), Style = (Style)FindResource("KButton"), Padding = new Thickness(0), MinHeight = 0, ToolTip = char.ToUpper(c[0]) + c.Substring(1),
+                    BorderBrush = on ? R("AccentText") : R("Line3"), Style = (Style)FindResource("KButton"), Padding = new Thickness(0), MinHeight = 0, ToolTip = Palette.Label(c),
                 };
                 System.Windows.Automation.AutomationProperties.SetName(sw, c + " colour");
                 sw.Click += (s, e) => mgr.SetMeta(key, "color", name == "white" ? null : name);
@@ -313,7 +314,7 @@ namespace KinetikNotes
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             sp.Children.Add(new TextBlock { Text = label, Foreground = R("Ink") });
-            sp.Children.Add(new TextBlock { Text = value, Style = (Style)FindResource("Mono"), Foreground = R("Accent"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 8, 0) });
+            sp.Children.Add(new TextBlock { Text = value, Style = (Style)FindResource("Mono"), Foreground = R("AccentText"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 8, 0) });
             g.Children.Add(sp);
             var b = SmallButton("Change…", change);
             b.Margin = new Thickness(0);

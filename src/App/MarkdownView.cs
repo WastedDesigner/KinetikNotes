@@ -12,20 +12,20 @@ using KinetikNotes.Core;
 
 namespace KinetikNotes
 {
+    /// <summary>Note colours: the thin rule along a note's top. "white" (no colour) follows the theme's ink.</summary>
     static class Palette
     {
         public static readonly Dictionary<string, string> Hex = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["white"] = "#F2F2F0", ["yellow"] = "#FFD400", ["orange"] = "#FF7A1A", ["pink"] = "#FF6FA8",
+            ["yellow"] = "#FFD400", ["orange"] = "#FF7A1A", ["pink"] = "#FF6FA8",
             ["purple"] = "#9B8CFF", ["blue"] = "#3EC6E0", ["green"] = "#5BD68A",
         };
 
         static readonly Dictionary<string, SolidColorBrush> cache = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
 
-        public static SolidColorBrush Brush(string? name)
+        public static Brush Brush(string? name)
         {
-            name ??= "white";
-            if (!Hex.ContainsKey(name)) name = "white";
+            if (name == null || !Hex.ContainsKey(name)) return (Brush)Application.Current.FindResource("Ink");
             if (!cache.TryGetValue(name, out var b))
             {
                 b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(Hex[name]));
@@ -34,6 +34,8 @@ namespace KinetikNotes
             }
             return b;
         }
+
+        public static string Label(string name) => name == "white" ? "Plain" : char.ToUpper(name[0]) + name.Substring(1);
     }
 
     /// <summary>Draws a note's Markdown as WPF elements: headings, tasks you can tick, bullets, quotes, code and pictures.</summary>
@@ -79,7 +81,7 @@ namespace KinetikNotes
                         {
                             Background = R("Well"),
                             Padding = new Thickness(8, 1, 8, 1),
-                            Child = new TextBlock { Text = l.Text, FontFamily = F("MonoFont"), FontSize = size - 1.5, Foreground = R("Ink2"), TextWrapping = TextWrapping.Wrap }
+                            Child = new TextBlock { Text = l.Text, FontFamily = F("CodeFont"), FontSize = size - 1.5, Foreground = R("Ink2"), TextWrapping = TextWrapping.Wrap }
                         });
                         break;
                     case LineKind.Image:
@@ -103,12 +105,12 @@ namespace KinetikNotes
             var box = new Border
             {
                 Width = 14, Height = 14, BorderThickness = new Thickness(1.5), Margin = new Thickness(0, 3, 10, 0),
-                BorderBrush = l.Done ? R("Ink") : new SolidColorBrush(Color.FromRgb(0x8A, 0x8A, 0x84)),
+                BorderBrush = l.Done ? R("Ink") : R("Muted"),
                 Background = l.Done ? R("Ink") : Brushes.Transparent, VerticalAlignment = VerticalAlignment.Top,
             };
             if (l.Done) box.Child = new Path { Data = Geometry.Parse("M2,6 L5,9 L10,2.5"), Stroke = R("Panel"), StrokeThickness = 2 };
             var text = Text(l.Text, size, false, new Thickness(0));
-            if (l.Done) { ((TextBlock)text).Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x8A, 0x84)); ((TextBlock)text).TextDecorations = TextDecorations.Strikethrough; }
+            if (l.Done) { ((TextBlock)text).Foreground = R("Muted"); ((TextBlock)text).TextDecorations = TextDecorations.Strikethrough; }
             var row = new DockPanel { Margin = new Thickness(l.Indent * 22, 3, 0, 3), LastChildFill = true };
             DockPanel.SetDock(box, Dock.Left);
             row.Children.Add(box);
@@ -161,7 +163,7 @@ namespace KinetikNotes
             return new Border
             {
                 BorderBrush = R("Line3"), BorderThickness = new Thickness(1), Padding = new Thickness(10), Margin = new Thickness(0, 4, 0, 4),
-                Child = new TextBlock { Text = "Picture not found: " + target, FontFamily = F("MonoFont"), FontSize = 11, Foreground = R("Muted"), TextWrapping = TextWrapping.Wrap }
+                Child = new TextBlock { Text = "Picture not found: " + target, FontFamily = F("MonoFont"), FontSize = 12, Foreground = R("Muted"), TextWrapping = TextWrapping.Wrap }
             };
         }
 
@@ -184,12 +186,12 @@ namespace KinetikNotes
                 if (m.Index > at) tb.Inlines.Add(new Run(s.Substring(at, m.Index - at)));
                 if (m.Groups["b"].Success) tb.Inlines.Add(new Bold(new Run(m.Groups["b"].Value)));
                 else if (m.Groups["i"].Success) tb.Inlines.Add(new Italic(new Run(m.Groups["i"].Value)));
-                else if (m.Groups["c"].Success) tb.Inlines.Add(new Run(m.Groups["c"].Value) { FontFamily = F("MonoFont"), FontSize = size - 1.5, Foreground = Palette.Brush("blue") });
+                else if (m.Groups["c"].Success) tb.Inlines.Add(new Run(m.Groups["c"].Value) { FontFamily = F("CodeFont"), FontSize = size - 1.5, Foreground = R("Highlight") });
                 else if (m.Groups["s"].Success) tb.Inlines.Add(new Run(m.Groups["s"].Value) { TextDecorations = TextDecorations.Strikethrough, Foreground = R("Muted") });
                 else if (m.Groups["lt"].Success) tb.Inlines.Add(Link(m.Groups["lt"].Value, m.Groups["lu"].Value));
-                else if (m.Groups["w"].Success) tb.Inlines.Add(new Run(m.Groups["wa"].Value.Length > 0 ? m.Groups["wa"].Value : m.Groups["w"].Value) { Foreground = Palette.Brush("blue") });
+                else if (m.Groups["w"].Success) tb.Inlines.Add(new Run(m.Groups["wa"].Value.Length > 0 ? m.Groups["wa"].Value : m.Groups["w"].Value) { Foreground = R("Highlight") });
                 else if (m.Groups["url"].Success) tb.Inlines.Add(Link(m.Groups["url"].Value, m.Groups["url"].Value));
-                else if (m.Groups["tag"].Success) tb.Inlines.Add(new Run(m.Groups["tag"].Value) { FontFamily = F("MonoFont"), FontSize = size - 2, Foreground = R("Muted") });
+                else if (m.Groups["tag"].Success) tb.Inlines.Add(new Run(m.Groups["tag"].Value) { FontFamily = F("MonoFont"), FontSize = size - 1, Foreground = R("Muted") });
                 at = m.Index + m.Length;
             }
             if (at < s.Length) tb.Inlines.Add(new Run(s.Substring(at)));
@@ -198,7 +200,7 @@ namespace KinetikNotes
 
         static Inline Link(string text, string url)
         {
-            var link = new Hyperlink(new Run(text)) { Foreground = Palette.Brush("blue"), TextDecorations = TextDecorations.Underline };
+            var link = new Hyperlink(new Run(text)) { Foreground = R("Highlight"), TextDecorations = TextDecorations.Underline };
             if (Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https" || u.Scheme == "mailto" || u.Scheme == "obsidian"))
             {
                 link.ToolTip = url;
@@ -212,22 +214,23 @@ namespace KinetikNotes
     static class MarkdownHighlighting
     {
         static ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition? cached;
-        static string cachedAccent = "";
+        static string cachedTheme = "";
 
-        public static ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition For(string accent)
+        public static ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition For(Themes.Theme theme)
         {
-            if (cached != null && cachedAccent == accent) return cached;
+            if (cached != null && cachedTheme == theme.Name) return cached;
+            string ink = Themes.Hex(theme.P[6]), muted = Themes.Hex(theme.P[7]), accent = Themes.Hex(theme.AccentText), hi = Themes.Hex(theme.Highlight);
             var xshd = $@"<?xml version=""1.0""?>
 <SyntaxDefinition name=""KinetikMarkdown"" xmlns=""http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008"">
-  <Color name=""Heading"" foreground=""#F2F2F0"" fontWeight=""bold""/>
+  <Color name=""Heading"" foreground=""{ink}"" fontWeight=""bold""/>
   <Color name=""Task"" foreground=""{accent}"" fontWeight=""bold""/>
-  <Color name=""Marker"" foreground=""#A3A39C""/>
+  <Color name=""Marker"" foreground=""{muted}""/>
   <Color name=""Bold"" fontWeight=""bold""/>
   <Color name=""Italic"" fontStyle=""italic""/>
-  <Color name=""Code"" foreground=""#3EC6E0""/>
-  <Color name=""Link"" foreground=""#3EC6E0""/>
-  <Color name=""Tag"" foreground=""#A3A39C""/>
-  <Color name=""Quote"" foreground=""#C9C9C3"" fontStyle=""italic""/>
+  <Color name=""Code"" foreground=""{hi}""/>
+  <Color name=""Link"" foreground=""{hi}""/>
+  <Color name=""Tag"" foreground=""{muted}""/>
+  <Color name=""Quote"" foreground=""{muted}"" fontStyle=""italic""/>
   <RuleSet>
     <Rule color=""Heading"">^\#{{1,6}}\s.*$</Rule>
     <Rule color=""Quote"">^\s*&gt;.*$</Rule>
@@ -243,7 +246,7 @@ namespace KinetikNotes
 </SyntaxDefinition>";
             using (var reader = System.Xml.XmlReader.Create(new System.IO.StringReader(xshd)))
                 cached = ICSharpCode.AvalonEdit.Highlighting.Xshd.HighlightingLoader.Load(reader, ICSharpCode.AvalonEdit.Highlighting.HighlightingManager.Instance);
-            cachedAccent = accent;
+            cachedTheme = theme.Name;
             return cached;
         }
     }

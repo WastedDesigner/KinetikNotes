@@ -3,16 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Kinetik note" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" SizeToContent="Height" MaxHeight="760"
-        UseLayoutRounding="True" ShowActivated="False" FontFamily="{StaticResource BodyFont}">
+        UseLayoutRounding="True" ShowActivated="False" FontFamily="{DynamicResource BodyFont}">
     <Grid x:Name="Root" Margin="10">
         <!-- Card -->
-        <Border x:Name="Card" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line2}" BorderThickness="1">
+        <Border x:Name="Card" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line2}" BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect x:Name="Shadow" BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.45" Color="Black"/>
             </Border.Effect>
             <DockPanel LastChildFill="True">
                 <!-- Colour rule -->
-                <Border x:Name="ColourRule" DockPanel.Dock="Top" Height="3" Background="{StaticResource Ink}"/>
+                <Border x:Name="ColourRule" DockPanel.Dock="Top" Height="3" Background="{DynamicResource Ink}"/>
 
                 <!-- Header -->
                 <Grid x:Name="Header" DockPanel.Dock="Top" Height="36" Background="Transparent" Cursor="SizeAll">
@@ -46,21 +46,21 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                         </Button>
                     </StackPanel>
-                    <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Background="{StaticResource Line}"/>
+                    <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Line}"/>
                 </Grid>
 
                 <!-- Attached strip -->
-                <Border x:Name="AttachStrip" DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="14,7" Visibility="Collapsed">
+                <Border x:Name="AttachStrip" DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="14,7" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal">
-                        <Path Data="M10,14 L14,10 M8,12 L6,14 A4,4 0 0 0 12,20 L14,18 M16,12 L18,10 A4,4 0 0 0 12,4 L10,6" Width="12" Height="12" Stretch="Uniform" StrokeThickness="2" Stroke="{DynamicResource Accent}" Margin="0,0,8,0"/>
-                        <TextBlock x:Name="AttachText" Style="{StaticResource Mono}" Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
+                        <Path Data="M10,14 L14,10 M8,12 L6,14 A4,4 0 0 0 12,20 L14,18 M16,12 L18,10 A4,4 0 0 0 12,4 L10,6" Width="12" Height="12" Stretch="Uniform" StrokeThickness="2" Stroke="{DynamicResource AccentText}" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="AttachText" Style="{StaticResource Mono}" Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Reminder due -->
-                <Border x:Name="DueBar" DockPanel.Dock="Top" Padding="12,10" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Visibility="Collapsed">
+                <Border x:Name="DueBar" DockPanel.Dock="Top" Padding="12,10" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Visibility="Collapsed">
                     <StackPanel>
-                        <TextBlock x:Name="DueText" Style="{StaticResource Mono}" Foreground="{DynamicResource Accent}" Margin="2,0,0,8"/>
+                        <TextBlock x:Name="DueText" Style="{StaticResource Mono}" Foreground="{DynamicResource AccentText}" Margin="2,0,0,8"/>
                         <UniformGrid Rows="1" Columns="3">
                             <Button Content="10 min" ToolTip="Snooze 10 minutes" Style="{StaticResource AccentButton}" Padding="4,0" Margin="0,0,6,0" Click="Snooze10_Click"/>
                             <Button Content="Tomorrow" ToolTip="Snooze until 9:00 tomorrow" Style="{StaticResource KButton}" Padding="4,0" Margin="0,0,6,0" Click="SnoozeTomorrow_Click"/>
@@ -70,13 +70,13 @@
                 </Border>
 
                 <!-- Changed elsewhere while editing -->
-                <Border x:Name="Banner" DockPanel.Dock="Top" Background="{StaticResource Panel2}" Padding="14,8" Visibility="Collapsed">
-                    <TextBlock x:Name="BannerText" TextWrapping="Wrap" Foreground="{StaticResource Ink2}" FontSize="12"/>
+                <Border x:Name="Banner" DockPanel.Dock="Top" Background="{DynamicResource Panel2}" Padding="14,8" Visibility="Collapsed">
+                    <TextBlock x:Name="BannerText" TextWrapping="Wrap" Foreground="{DynamicResource Ink2}" FontSize="12"/>
                 </Border>
 
                 <!-- Footer -->
                 <Grid x:Name="Footer" DockPanel.Dock="Bottom" Height="30">
-                    <Border VerticalAlignment="Top" Height="1" Background="{StaticResource Line}"/>
+                    <Border VerticalAlignment="Top" Height="1" Background="{DynamicResource Line}"/>
                     <TextBlock x:Name="FooterLeft" Style="{StaticResource Mono}" Margin="14,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                     <TextBlock x:Name="FooterRight" Style="{StaticResource Mono}" Margin="14,0,22,0" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                 </Grid>
@@ -103,7 +103,7 @@
             <Thumb.Template>
                 <ControlTemplate TargetType="Thumb">
                     <Grid Background="Transparent">
-                        <Path Data="M14,6 L6,14 M14,10 L10,14" Stroke="{StaticResource Line3}" StrokeThickness="1.5"/>
+                        <Path Data="M14,6 L6,14 M14,10 L10,14" Stroke="{DynamicResource Line3}" StrokeThickness="1.5"/>
                     </Grid>
                 </ControlTemplate>
             </Thumb.Template>

@@ -24,7 +24,7 @@ namespace KinetikNotes
             }
 
             var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
-            head.Children.Add(new TextBlock { Text = "SETTINGS", Style = Ui.S("Condensed"), FontSize = 32, VerticalAlignment = VerticalAlignment.Bottom });
+            head.Children.Add(new TextBlock { Text = "SETTINGS", Style = Ui.S("Condensed"), FontFamily = (FontFamily)Application.Current.FindResource("DisplayFont"), FontSize = 40, VerticalAlignment = VerticalAlignment.Bottom });
             panel.Children.Add(head);
             panel.Children.Add(new Border { Height = 4, Background = Ui.R("Ink"), Margin = new Thickness(0, 0, 0, 8) });
 
@@ -46,14 +46,13 @@ namespace KinetikNotes
             panel.Children.Add(Row(Ui.Check("Include subfolders (they appear as folders in the library)", s.Subfolders, v => { s.Subfolders = v; Apply(true); })));
 
             // Look
-            Section(panel, "02", "Look", "One accent colour. A solid accent fill always means “due now”.");
-            panel.Children.Add(Ui.Mono("Accent"));
-            var accents = Ui.Choices(new[] { ("#FFD400", "Yellow"), ("#3EC6E0", "Cyan"), ("#F2F2F0", "White"), ("#FF7A1A", "Orange"), ("#5BD68A", "Green"), ("#FF6FA8", "Pink") },
-                s.Accent.ToUpperInvariant(), v => { s.Accent = v; Apply(); });
-            accents.Margin = new Thickness(0, 4, 0, 10);
-            panel.Children.Add(accents);
+            Section(panel, "02", "Look", "The Signal and Runner themes from Kinetik Stats. A solid block of the theme colour always means “due now”.");
+            panel.Children.Add(Ui.Mono("Theme"));
+            var themes = Ui.Choices(Themes.All.Select(t => (t.Name, t.Name)), Themes.Get(s.Theme).Name, v => { s.Theme = v; Apply(); Build(panel, mgr, owner); });
+            themes.Margin = new Thickness(0, 4, 0, 10);
+            panel.Children.Add(themes);
             panel.Children.Add(Ui.Mono("Colour for new notes"));
-            var colours = Ui.Choices(NoteDocument.Colours.Select(c => (c, char.ToUpper(c[0]) + c.Substring(1))), s.DefaultColour, v => { s.DefaultColour = v; Apply(); });
+            var colours = Ui.Choices(NoteDocument.Colours.Select(c => (c, Palette.Label(c))), s.DefaultColour, v => { s.DefaultColour = v; Apply(); });
             colours.Margin = new Thickness(0, 4, 0, 10);
             panel.Children.Add(colours);
             panel.Children.Add(SliderRow("Opacity", 30, 100, s.Opacity, "%", v => { s.Opacity = (int)v; Apply(); }));
@@ -78,7 +77,7 @@ namespace KinetikNotes
             Section(panel, "05", "New note template", "What a new note starts with. Notes in a “Templates” folder are never shown.");
             var template = Ui.Text(s.Template, multiline: true);
             template.Height = 110;
-            template.FontFamily = (FontFamily)Application.Current.FindResource("MonoFont");
+            template.FontFamily = (FontFamily)Application.Current.FindResource("CodeFont");
             template.FontSize = 13;
             template.LostKeyboardFocus += (o, e) => { if (template.Text != s.Template) { s.Template = template.Text; Apply(); } };
             panel.Children.Add(template);
@@ -98,7 +97,7 @@ namespace KinetikNotes
             var g = new Grid { Margin = new Thickness(0, 28, 0, 10) };
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) });
             g.ColumnDefinitions.Add(new ColumnDefinition());
-            g.Children.Add(new TextBlock { Text = number, Style = Ui.S("Mono"), Foreground = Ui.R("Accent"), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) });
+            g.Children.Add(new TextBlock { Text = number, Style = Ui.S("Mono"), Foreground = Ui.R("AccentText"), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) });
             var sp = new StackPanel();
             sp.Children.Add(new TextBlock { Text = title.ToUpperInvariant(), Style = Ui.S("Condensed"), FontSize = 20 });
             if (sub.Length > 0) sp.Children.Add(new TextBlock { Text = sub, Foreground = Ui.R("Muted"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
@@ -117,7 +116,7 @@ namespace KinetikNotes
             g.ColumnDefinitions.Add(new ColumnDefinition());
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
             g.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
-            var slider = new Slider { Minimum = min, Maximum = max, Value = value, TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center, Foreground = Ui.R("Accent") };
+            var slider = new Slider { Minimum = min, Maximum = max, Value = value, TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center, Foreground = Ui.R("AccentText") };
             System.Windows.Automation.AutomationProperties.SetName(slider, label);
             var shown = new TextBlock { Text = value + unit, Style = Ui.S("Mono"), Foreground = Ui.R("Ink"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             slider.ValueChanged += (o, e) => shown.Text = slider.Value + unit;

@@ -178,7 +178,7 @@ namespace KinetikNotes.Core
     {
         public string Folder { get; set; } = "";
         public bool Subfolders { get; set; } = true;
-        public string Accent { get; set; } = "#FFD400";
+        public string Theme { get; set; } = "Runner dark";   // Signal dark, Signal light, Runner dark, Runner light, Runner cyan
         public string DefaultColour { get; set; } = "white";
         public bool StartWithWindows { get; set; }
         public bool ShowHideHotkey { get; set; } = true;     // Ctrl+Alt+N
@@ -193,9 +193,11 @@ namespace KinetikNotes.Core
         public string Template { get; set; } = "# New note\n\n- [ ] ";
         public bool Migrated2x { get; set; }
 
+        public static readonly string[] ThemeNames = { "Runner dark", "Runner light", "Runner cyan", "Signal dark", "Signal light" };
+
         public void Sanitize()
         {
-            if (!System.Text.RegularExpressions.Regex.IsMatch(Accent ?? "", "^#[0-9A-Fa-f]{6}$")) Accent = "#FFD400";
+            if (!ThemeNames.Contains(Theme, StringComparer.OrdinalIgnoreCase)) Theme = "Runner dark";
             if (!NoteDocument.Colours.Contains(DefaultColour)) DefaultColour = "white";
             SnapDistance = Math.Clamp(SnapDistance, 0, 60); SnapGap = Math.Clamp(SnapGap, 0, 40);
             Opacity = Math.Clamp(Opacity, 30, 100); FontSize = Math.Clamp(FontSize, 10, 24);

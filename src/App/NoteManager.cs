@@ -620,7 +620,7 @@ namespace KinetikNotes
             s.Sanitize();
             Settings = s;
             Json.Save(App.SettingsPath, s);
-            App.ApplyAccent(s.Accent);
+            Themes.Apply(s.Theme);
             RegisterHotkeys();
             SetStartup(s.StartWithWindows);
             if (folderChanged)
@@ -628,7 +628,7 @@ namespace KinetikNotes
                 CloseFolder();
                 OpenFolder();
             }
-            else foreach (var w in windows.Values) w.RefreshChrome();
+            else foreach (var w in windows.Values) w.Restyle();
         }
 
         void RegisterHotkeys()
