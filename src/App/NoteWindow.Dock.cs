@@ -340,12 +340,21 @@ namespace KinetikNotes
         void SizeTab()
         {
             DockTabTitle.FontSize = 17;
-            var ft = new FormattedText(DockTabTitle.Text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface(DockTabTitle.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 17, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-            double length = Math.Min(420, Math.Max(160, ft.Width + 80)); // 80: the number above or beside the title, and padding
-            double text = length - 80;
-            DockTabTitle.MaxWidth = text;
-            DockTabTitle.TextTrimming = TextTrimming.CharacterEllipsis;
+            var face = new Typeface(DockTabTitle.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+            double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+            double Measure(string t) => new FormattedText(t, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, 17, Brushes.Black, dpi).Width;
+            string title = DockTabTitle.Text;
+            double length = Math.Min(420, Math.Max(160, Measure(title) + 80)); // 80: the number above or beside the title, and padding
+            double room = length - 80;
+            // Shorten by hand: WPF's own trimming cut the title to one character here when it began with an emoji.
+            if (Measure(title) > room)
+            {
+                while (title.Length > 1 && Measure(title + "…") > room) title = title.Substring(0, title.Length - (char.IsLowSurrogate(title[title.Length - 1]) ? 2 : 1));
+                title = title.TrimEnd() + "…";
+            }
+            DockTabTitle.TextTrimming = TextTrimming.None;
+            DockTabTitle.MaxWidth = double.PositiveInfinity;
+            DockTabTitle.Text = title;
             if (Sideways) { DockTab.Height = length; DockTab.Width = TabThickness; }
             else { DockTab.Width = length; DockTab.Height = TabThickness; }
         }
