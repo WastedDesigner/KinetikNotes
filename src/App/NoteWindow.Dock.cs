@@ -85,7 +85,7 @@ namespace KinetikNotes
                 DockTab.Width = TabThickness; DockTab.Height = double.NaN; DockTab.MaxHeight = 220; DockTab.MaxWidth = double.PositiveInfinity;
                 DockTab.VerticalAlignment = VerticalAlignment.Top; DockTab.HorizontalAlignment = HorizontalAlignment.Stretch;
                 DockTab.Margin = new Thickness(0, Inset, 0, 0);
-                DockPanel.SetDock(DockTabRule, Dock.Top); DockTabRule.Height = 3; DockTabRule.Width = double.NaN;
+                DockPanel.SetDock(DockTabRule, System.Windows.Controls.Dock.Top); DockTabRule.Height = 3; DockTabRule.Width = double.NaN;
                 DockTabContent.Orientation = Orientation.Vertical; DockTabContent.Margin = new Thickness(0, 8, 0, 8);
                 DockTabTitle.LayoutTransform = new RotateTransform(90);
                 DockTabTitle.MaxWidth = 170; DockTabTitle.Margin = new Thickness(0, 8, 0, 0);
@@ -100,7 +100,7 @@ namespace KinetikNotes
                 DockTab.Height = TabThickness; DockTab.Width = double.NaN; DockTab.MaxWidth = 240; DockTab.MaxHeight = double.PositiveInfinity;
                 DockTab.HorizontalAlignment = HorizontalAlignment.Left; DockTab.VerticalAlignment = VerticalAlignment.Stretch;
                 DockTab.Margin = new Thickness(Inset, 0, 0, 0);
-                DockPanel.SetDock(DockTabRule, Dock.Left); DockTabRule.Width = 3; DockTabRule.Height = double.NaN;
+                DockPanel.SetDock(DockTabRule, System.Windows.Controls.Dock.Left); DockTabRule.Width = 3; DockTabRule.Height = double.NaN;
                 DockTabContent.Orientation = Orientation.Horizontal; DockTabContent.Margin = new Thickness(10, 0, 12, 0);
                 DockTabTitle.LayoutTransform = Transform.Identity;
                 DockTabTitle.MaxWidth = 180; DockTabTitle.Margin = new Thickness(10, 0, 0, 0);
