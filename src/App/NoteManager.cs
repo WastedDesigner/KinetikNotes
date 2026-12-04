@@ -99,7 +99,7 @@ namespace KinetikNotes
             SaveLayout();
             foreach (var w in windows.Values.ToList()) w.CloseForGood();
             windows.Clear();
-            foreach (var t in toasts.Values.ToList()) t.Close();
+            foreach (var t in toasts.Values.ToList()) t.SafeClose();
             toasts.Clear();
             notes.Clear();
             store?.Dispose();
@@ -162,7 +162,7 @@ namespace KinetikNotes
             foreach (var r in removed)
             {
                 if (windows.Remove(r.Key, out var w)) w.CloseForGood();
-                if (toasts.Remove(r.Key, out var t)) t.Close();
+                if (toasts.Remove(r.Key, out var t)) t.SafeClose();
                 Layout.Notes.Remove(r.Key);
             }
             SaveLayoutSoon();
@@ -256,7 +256,7 @@ namespace KinetikNotes
             }
             catch (IOException ex) { Notify(ex.Message); return; }
             if (windows.Remove(key, out var win)) win.CloseForGood();
-            if (toasts.Remove(key, out var t)) t.Close();
+            if (toasts.Remove(key, out var t)) t.SafeClose();
             notes.Remove(key);
             Layout.Notes.Remove(key);
             SaveLayoutSoon();
@@ -527,7 +527,7 @@ namespace KinetikNotes
 
         void CloseToast(string key)
         {
-            if (toasts.Remove(key, out var t)) t.Close();
+            if (toasts.Remove(key, out var t)) t.SafeClose();
             PositionToasts();
             if (windows.TryGetValue(key, out var w)) w.RefreshChrome();
             UpdateVisibility(key);

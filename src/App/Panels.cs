@@ -122,9 +122,16 @@ namespace KinetikNotes
             Frame.Children.Add(card);
             Frame.Children.Add(Ui.Bracket(true));
             Content = Frame;
-            PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) { Close(); e.Handled = true; } };
+            PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape && CloseOnEscape && !IsClosing) { Close(); e.Handled = true; } };
             SourceInitialized += (s, e) => Native.MakeToolWindow(this);
+            Closing += (s, e) => IsClosing = true;
         }
+
+        /// <summary>True from the moment the window starts closing; Close() must not be called again then.</summary>
+        protected bool IsClosing { get; private set; }
+        protected virtual bool CloseOnEscape => true;
+
+        public void SafeClose() { if (!IsClosing) Close(); }
     }
 
     // ---------------------------------------------------------------------------------------------- quick note
@@ -205,17 +212,19 @@ namespace KinetikNotes
                 Left = wa.Left + (wa.Width - ActualWidth) / 2;
                 Top = wa.Top + wa.Height * 0.18;
             };
-            Deactivated += (s, e) => { if (text.Text.Trim().Length == 0 && IsLoaded) Close(); };
+            Deactivated += (s, e) => { if (text.Text.Trim().Length == 0 && IsLoaded && !IsClosing) Close(); };
         }
 
         public void FocusText() { text.Focus(); Keyboard.Focus(text); }
 
         void Save()
         {
+            if (IsClosing) return;
             if (text.Text.Trim().Length == 0) { Close(); return; }
-            mgr.SaveCapture(text.Text, colour == "white" ? null : colour, folder, pin.IsChecked == true);
+            var typed = text.Text;
             text.Text = "";
             Close();
+            mgr.SaveCapture(typed, colour == "white" ? null : colour, folder, pin.IsChecked == true);
         }
     }
 
@@ -251,8 +260,9 @@ namespace KinetikNotes
             act.Children.Add(Ui.Button("Done", () => mgr.CompleteReminder(key), "SolidButton"));
             sp.Children.Add(act);
             Body.Content = sp;
-            PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) e.Handled = true; }; // Esc must not lose the reminder
         }
+
+        protected override bool CloseOnEscape => false; // Esc must not lose the reminder
 
         static Button Spaced(Button b) { b.Margin = new Thickness(0, 0, 6, 0); return b; }
     }

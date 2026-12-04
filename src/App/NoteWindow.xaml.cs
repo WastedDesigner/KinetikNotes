@@ -119,7 +119,7 @@ namespace KinetikNotes
             BellIcon.Visibility = due ? Visibility.Visible : Visibility.Collapsed;
             foreach (var b in new[] { TopButton, RollButton, MenuButton, HideButton }) b.Foreground = due ? onAccent : (Brush)FindResource("Muted");
             if (!due && d.OnTop) TopButton.Foreground = (Brush)FindResource("Accent");
-            if (due) TitleText.Text = "DUE NOW · " + (d.Remind?.ToString("HH:mm") ?? "") + " · " + d.Title.ToUpperInvariant();
+            DueText.Text = "Due now · " + (d.Remind?.ToString("HH:mm") ?? "") + (d.Repeat.Length > 0 ? " · repeats " + d.Repeat : "");
             DueBar.Visibility = due && !place.Rolled ? Visibility.Visible : Visibility.Collapsed;
 
             AttachStrip.Visibility = d.Attach.Length > 0 && !place.Rolled ? Visibility.Visible : Visibility.Collapsed;

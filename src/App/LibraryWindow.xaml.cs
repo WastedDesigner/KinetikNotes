@@ -31,7 +31,7 @@ namespace KinetikNotes
             mgr.NotesChanged += OnNotesChanged;
             Closed += (s, e) => mgr.NotesChanged -= OnNotesChanged;
             StateChanged += (s, e) => Shell.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
-            SizeChanged += (s, e) => DetailColumn.Width = new GridLength(ActualWidth < 1000 ? 0 : 320);
+            SizeChanged += (s, e) => DetailColumn.Width = new GridLength(ActualWidth < 900 ? 0 : 320);
             PreviewKeyDown += (s, e) =>
             {
                 if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) != 0) { ShowList(); SearchBox.Focus(); e.Handled = true; }
@@ -84,12 +84,12 @@ namespace KinetikNotes
                 .OrderByDescending(n => mgr.IsDue(n.Key)).ThenByDescending(n => n.Doc.Pinned).ThenByDescending(n => n.Modified).ToList();
             CountText.Text = list.Count.ToString();
             PageTitle.Text = (filter.StartsWith("folder:") ? filter.Substring(7) : filter.StartsWith("tag:") ? "#" + filter.Substring(4) : Filters.First(f => f.Id == filter).Name).ToUpperInvariant();
+            if (selected != null && mgr.Get(selected) == null) selected = null;
+            if (selected == null && list.Count > 0) selected = list[0].Key;
             Rows.Children.Clear();
             foreach (var n in list) Rows.Children.Add(Row(n));
             EmptyText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             EmptyText.Text = mgr.Notes.Count == 0 ? "No notes yet. Press “+ New note”, or Ctrl+Alt+Space from anywhere." : "No notes match.";
-            if (selected != null && mgr.Get(selected) == null) selected = null;
-            if (selected == null && list.Count > 0) selected = list[0].Key;
             ShowDetail();
         }
 
@@ -153,32 +153,31 @@ namespace KinetikNotes
             var place = mgr.Place(n.Key);
             bool sel = n.Key.Equals(selected, StringComparison.OrdinalIgnoreCase);
             var g = new Grid { MinHeight = 56 };
-            foreach (var w in new[] { 48.0, -1, 110, 150, 80 })
+            foreach (var w in new[] { 44.0, -1, 140, 72 })
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = w < 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
 
             var idx = new TextBlock { Text = place.Number.ToString("00"), Style = (Style)FindResource("Mono"), Foreground = sel ? R("Accent") : R("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             g.Children.Add(idx);
 
             var title = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 8, 16, 8) };
-            var tl = new StackPanel { Orientation = Orientation.Horizontal };
-            tl.Children.Add(new Border { Width = 8, Height = 8, Background = Palette.Brush(d.Color), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
+            var tl = new DockPanel();
+            var dot = new Border { Width = 8, Height = 8, Background = Palette.Brush(d.Color), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(dot, Dock.Left);
+            tl.Children.Add(dot);
             tl.Children.Add(new TextBlock { Text = d.Title, FontWeight = FontWeights.SemiBold, Foreground = R("Ink"), TextTrimming = TextTrimming.CharacterEllipsis });
             title.Children.Add(tl);
             var preview = d.Tasks > 0 ? $"{d.DoneTasks} of {d.Tasks} done" + (d.Preview(60).Length > 0 ? " · " + d.Preview(60) : "") : d.Preview(90);
+            if (n.Folder.Length > 0) preview = n.Folder + (preview.Length > 0 ? " · " + preview : "");
             if (preview.Length > 0) title.Children.Add(new TextBlock { Text = preview, Foreground = R("Muted"), FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis });
             Grid.SetColumn(title, 1);
             g.Children.Add(title);
 
-            var folder = new TextBlock { Text = n.Folder.Length > 0 ? n.Folder : "—", Foreground = R("Ink2"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 8, 0) };
-            Grid.SetColumn(folder, 2);
-            g.Children.Add(folder);
-
             var chip = Chip(n);
-            Grid.SetColumn(chip, 3);
+            Grid.SetColumn(chip, 2);
             g.Children.Add(chip);
 
             var edited = new TextBlock { Text = Edited(n.Modified), Style = (Style)FindResource("Mono"), VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(edited, 4);
+            Grid.SetColumn(edited, 3);
             g.Children.Add(edited);
 
             var b = new Button

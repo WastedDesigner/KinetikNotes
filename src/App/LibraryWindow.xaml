@@ -78,29 +78,25 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="CountText" Style="{StaticResource Condensed}" FontSize="96" FontWeight="Bold" LineHeight="80" LineStackingStrategy="BlockLineHeight" VerticalAlignment="Bottom" Text="0"/>
                     <TextBlock x:Name="PageTitle" Grid.Column="1" Style="{StaticResource Condensed}" FontSize="32" Margin="16,0,16,4" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" Text="ALL NOTES"/>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,6">
-                        <Grid Width="260" Margin="0,0,8,0">
-                            <TextBox x:Name="SearchBox" Style="{StaticResource KText}" Height="38" TextChanged="SearchBox_TextChanged" AutomationProperties.Name="Search notes"/>
-                            <TextBlock x:Name="SearchHint" Text="Search notes, tags, attached apps…" Foreground="{StaticResource Muted}" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        </Grid>
-                        <Button Content="+ New note" Style="{StaticResource AccentButton}" Height="38" Click="NewNote_Click"/>
-                    </StackPanel>
+                    <Button Grid.Column="2" Content="+ New note" Style="{StaticResource AccentButton}" Height="38" VerticalAlignment="Bottom" Margin="0,0,0,6" Click="NewNote_Click"/>
                 </Grid>
-                <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource Ink}" Margin="0,8,0,0"/>
+                <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource Ink}" Margin="0,8,0,12"/>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <TextBox x:Name="SearchBox" Style="{StaticResource KText}" Height="38" TextChanged="SearchBox_TextChanged" AutomationProperties.Name="Search notes"/>
+                    <TextBlock x:Name="SearchHint" Text="Search notes, tags, folders, attached apps…  (Ctrl+F)" Foreground="{StaticResource Muted}" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
                 <Grid DockPanel.Dock="Top" Height="34">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="48"/>
+                        <ColumnDefinition Width="44"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="110"/>
-                        <ColumnDefinition Width="150"/>
-                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="72"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="N°" Style="{StaticResource Mono}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                     <TextBlock Grid.Column="1" Text="Note" Style="{StaticResource Mono}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="2" Text="Folder" Style="{StaticResource Mono}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="3" Text="State" Style="{StaticResource Mono}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="4" Text="Edited" Style="{StaticResource Mono}" VerticalAlignment="Center"/>
-                    <Border Grid.ColumnSpan="5" VerticalAlignment="Bottom" Height="1" Background="{StaticResource Line}"/>
+                    <TextBlock Grid.Column="2" Text="State" Style="{StaticResource Mono}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="Edited" Style="{StaticResource Mono}" VerticalAlignment="Center"/>
+                    <Border Grid.ColumnSpan="4" VerticalAlignment="Bottom" Height="1" Background="{StaticResource Line}"/>
                 </Grid>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <StackPanel>
