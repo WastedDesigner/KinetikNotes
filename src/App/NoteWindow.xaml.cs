@@ -101,6 +101,19 @@ namespace KinetikNotes
                 ViewPanel.Children.Add(new TextBlock { Text = "Empty note. Double-click to write.", Foreground = (Brush)FindResource("Muted"), FontSize = 13 });
         }
 
+        /// <summary>After a theme or text-size change: redraw everything.</summary>
+        public void Restyle()
+        {
+            if (editing && editor != null)
+            {
+                editor.TextArea.Caret.CaretBrush = (Brush)FindResource("Ink");
+                editor.TextArea.SelectionBrush = (Brush)FindResource("Selection");
+                editor.FontSize = mgr.Settings.FontSize;
+                editor.SyntaxHighlighting = MarkdownHighlighting.For(Themes.Current);
+            }
+            Render();
+        }
+
         public void RefreshChrome()
         {
             var d = note.Doc;
@@ -110,7 +123,7 @@ namespace KinetikNotes
             TitleText.Text = d.Title.ToUpperInvariant();
             ColourRule.Background = Palette.Brush(d.Color);
             Opacity = mgr.Settings.Opacity / 100.0;
-            Shadow.Opacity = mgr.Settings.Shadows ? 0.45 : 0;
+            Shadow.Opacity = mgr.Settings.Shadows ? (Themes.Current.Light ? 0.18 : 0.45) : 0;
 
             var onAccent = (Brush)FindResource("OnAccent");
             Header.Background = due ? (Brush)FindResource("Accent") : Brushes.Transparent;
@@ -118,7 +131,7 @@ namespace KinetikNotes
             IndexText.Foreground = due ? onAccent : (Brush)FindResource("Muted");
             BellIcon.Visibility = due ? Visibility.Visible : Visibility.Collapsed;
             foreach (var b in new[] { TopButton, RollButton, MenuButton, HideButton }) b.Foreground = due ? onAccent : (Brush)FindResource("Muted");
-            if (!due && d.OnTop) TopButton.Foreground = (Brush)FindResource("Accent");
+            if (!due && d.OnTop) TopButton.Foreground = (Brush)FindResource("AccentText");
             DueText.Text = "Due now · " + (d.Remind?.ToString("HH:mm") ?? "") + (d.Repeat.Length > 0 ? " · repeats " + d.Repeat : "");
             DueBar.Visibility = due && !place.Rolled ? Visibility.Visible : Visibility.Collapsed;
 
@@ -174,9 +187,6 @@ namespace KinetikNotes
             {
                 editor = new TextEditor
                 {
-                    Background = (Brush)FindResource("Well"),
-                    Foreground = (Brush)FindResource("Ink"),
-                    FontFamily = (FontFamily)FindResource("BodyFont"),
                     FontSize = mgr.Settings.FontSize,
                     WordWrap = true,
                     ShowLineNumbers = false,
@@ -189,15 +199,19 @@ namespace KinetikNotes
                 editor.Options.EnableEmailHyperlinks = false;
                 editor.Options.ConvertTabsToSpaces = true;
                 editor.Options.IndentationSize = 2;
-                editor.TextArea.Caret.CaretBrush = (Brush)FindResource("Ink");
-                editor.TextArea.SelectionBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xD4, 0x00));
+                editor.SetResourceReference(Control.BackgroundProperty, "Well");
+                editor.SetResourceReference(Control.ForegroundProperty, "Ink");
+                editor.SetResourceReference(Control.FontFamilyProperty, "BodyFont");
                 editor.TextArea.SelectionForeground = null;
                 editor.TextArea.SelectionBorder = null;
                 editor.TextChanged += (s, e) => { if (editing) { dirty = true; autosave.Stop(); autosave.Start(); } };
                 editor.TextArea.PreviewKeyDown += Editor_Key;
                 EditorHost.Content = editor;
             }
-            editor.SyntaxHighlighting = MarkdownHighlighting.For(mgr.Settings.Accent);
+            editor.TextArea.Caret.CaretBrush = (Brush)FindResource("Ink");
+            editor.TextArea.SelectionBrush = (Brush)FindResource("Selection");
+            editor.FontSize = mgr.Settings.FontSize;
+            editor.SyntaxHighlighting = MarkdownHighlighting.For(Themes.Current);
             editRevision = note.Revision;
             changedElsewhere = false;
             editor.Text = note.Doc.Body;
@@ -435,7 +449,7 @@ namespace KinetikNotes
             foreach (var c in NoteDocument.Colours)
             {
                 var name = c;
-                var item = Menus.Item(char.ToUpper(c[0]) + c.Substring(1), () => mgr.SetMeta(NoteKey, "color", name == "white" ? null : name), isChecked: (d.Color ?? "white") == c);
+                var item = Menus.Item(Palette.Label(c), () => mgr.SetMeta(NoteKey, "color", name == "white" ? null : name), isChecked: (d.Color ?? "white") == c);
                 item.Icon = null;
                 item.Header = new StackPanel
                 {
@@ -443,7 +457,7 @@ namespace KinetikNotes
                     Children =
                     {
                         new Border { Width = 12, Height = 12, Background = Palette.Brush(c), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center },
-                        new TextBlock { Text = char.ToUpper(c[0]) + c.Substring(1), VerticalAlignment = VerticalAlignment.Center }
+                        new TextBlock { Text = Palette.Label(c), VerticalAlignment = VerticalAlignment.Center }
                     }
                 };
                 colours.Items.Add(item);

@@ -64,14 +64,14 @@ namespace KinetikNotes
 
         static void Mark(Button b, bool on)
         {
-            b.BorderBrush = on ? R("Accent") : R("Line3");
-            b.Foreground = on ? R("Accent") : R("Ink");
+            b.BorderBrush = on ? R("AccentText") : R("Line3");
+            b.Foreground = on ? R("AccentText") : R("Ink");
         }
 
         public static Path Bracket(bool topLeft) => new Path
         {
             Data = Geometry.Parse(topLeft ? "M0,12 L0,0 L12,0" : "M12,0 L12,12 L0,12"),
-            Stroke = R("Accent"), StrokeThickness = 2, IsHitTestVisible = false,
+            Stroke = R("AccentText"), StrokeThickness = 2, IsHitTestVisible = false,
             HorizontalAlignment = topLeft ? HorizontalAlignment.Left : HorizontalAlignment.Right,
             VerticalAlignment = topLeft ? VerticalAlignment.Top : VerticalAlignment.Bottom,
             Margin = topLeft ? new Thickness(-5, -7, 0, 0) : new Thickness(0, 0, -5, -7),
@@ -173,11 +173,11 @@ namespace KinetikNotes
             foreach (var c in NoteDocument.Colours)
             {
                 var name = c;
-                var b = new Button { Width = 20, Height = 20, MinHeight = 0, Padding = new Thickness(0), Margin = new Thickness(0, 0, 8, 6), Background = Palette.Brush(c), Style = Ui.S("KButton"), ToolTip = c };
+                var b = new Button { Width = 20, Height = 20, MinHeight = 0, Padding = new Thickness(0), Margin = new Thickness(0, 0, 8, 6), Background = Palette.Brush(c), Style = Ui.S("KButton"), ToolTip = Palette.Label(c) };
                 System.Windows.Automation.AutomationProperties.SetName(b, c + " colour");
                 swatchButtons.Add((b, c));
-                b.Click += (s, e) => { colour = name; foreach (var (bb, cc) in swatchButtons) { bb.BorderBrush = cc == colour ? Ui.R("Accent") : Ui.R("Line3"); bb.BorderThickness = new Thickness(cc == colour ? 2 : 1); } };
-                b.BorderBrush = c == colour ? Ui.R("Accent") : Ui.R("Line3");
+                b.Click += (s, e) => { colour = name; foreach (var (bb, cc) in swatchButtons) { bb.BorderBrush = cc == colour ? Ui.R("AccentText") : Ui.R("Line3"); bb.BorderThickness = new Thickness(cc == colour ? 2 : 1); } };
+                b.BorderBrush = c == colour ? Ui.R("AccentText") : Ui.R("Line3");
                 b.BorderThickness = new Thickness(c == colour ? 2 : 1);
                 options.Children.Add(b);
             }

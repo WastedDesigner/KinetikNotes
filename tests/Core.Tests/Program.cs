@@ -204,8 +204,8 @@ static class Program
         Check(back.Notes.ContainsKey("c.md") && !back.Notes.ContainsKey("a.md"), "rename keeps the place");
         File.WriteAllText(path, "{ broken");
         Check(Json.LoadOrNew<Layout>(path).Notes.Count == 0 && Directory.GetFiles(Path.GetDirectoryName(path)!, "*.unreadable-*").Length == 1, "unreadable file is kept aside");
-        var st = new AppSettings { Accent = "yellow", SnapDistance = 500, DefaultColour = "nope" };
+        var st = new AppSettings { Theme = "Neon", SnapDistance = 500, DefaultColour = "nope" };
         st.Sanitize();
-        Check(st.Accent == "#FFD400" && st.SnapDistance == 60 && st.DefaultColour == "white", "settings sanitised");
+        Check(st.Theme == "Runner dark" && st.SnapDistance == 60 && st.DefaultColour == "white", "settings sanitised");
     }
 }

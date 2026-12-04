@@ -51,7 +51,7 @@ namespace KinetikNotes
             var settings = Json.LoadOrNew<AppSettings>(SettingsPath);
             if (!settings.Migrated2x && !SelfTesting) Migrate2x(settings);
             settings.Sanitize();
-            ApplyAccent(settings.Accent);
+            Themes.Apply(settings.Theme);
 
             if (string.IsNullOrWhiteSpace(settings.Folder) || !Directory.Exists(settings.Folder))
             {
@@ -84,17 +84,6 @@ namespace KinetikNotes
             wake?.Dispose();
             single?.Dispose();
             base.OnExit(e);
-        }
-
-        public static void ApplyAccent(string hex)
-        {
-            var c = (Color)ColorConverter.ConvertFromString(hex);
-            var brush = new SolidColorBrush(c); brush.Freeze();
-            Current.Resources["Accent"] = brush;
-            // Text on a solid accent fill: black on light accents, white on dark ones.
-            double lum = (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255;
-            var on = new SolidColorBrush(lum > 0.5 ? Color.FromRgb(0x0A, 0x0A, 0x0A) : Color.FromRgb(0xF2, 0xF2, 0xF0)); on.Freeze();
-            Current.Resources["OnAccent"] = on;
         }
 
         /// <summary>Picks up the notes folder and options from Kinetik Notes 2.x (HKCU\Software\KinetikNotes).</summary>

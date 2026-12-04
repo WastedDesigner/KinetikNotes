@@ -6,7 +6,7 @@
 
 **Kinetik Notes** is a free, open-source **sticky notes app for Windows 11 and Windows 10**. Every note is a Markdown file in a folder you choose, and every note is its own small window on your desktop: drag it anywhere, snap it to other notes, roll it up, keep it on top, set a reminder on it, or attach it to an app so it only shows while that app is in front.
 
-It's a small app with no account and no cloud. Point it at an Obsidian folder and the notes follow it live. It's part of the Kinetik apps, with [Kinetik Stats](https://github.com/WastedDesigner/Kinetik), and shares their Swiss grid look: black, condensed type, thin rules and one accent colour.
+It's a small app with no account and no cloud. Point it at an Obsidian folder and the notes follow it live. It's part of the Kinetik apps, with [Kinetik Stats](https://github.com/WastedDesigner/Kinetik), and uses the same Signal and Runner themes: condensed type, thin rules and one block colour.
 
 ![Notes on the desktop: a checklist, a note with a due reminder, and notes in the Kinetik Swiss grid style](screenshots/desktop.png)
 
@@ -43,7 +43,7 @@ Moving from 2.x: Kinetik Notes 3 picks up your notes folder, subfolder setting, 
 - **Library** with filters, folders, tags and search
 - **Hotkeys:** Ctrl+Alt+N shows or hides every note, Ctrl+Alt+Space quick note, Ctrl+Alt+L library
 - **Start with Windows**, tray icon (click to show or hide notes, right-click for the menu)
-- **Accent colour:** yellow, cyan, white, orange, green or pink. A solid accent fill always means "due now".
+- **Themes:** the Kinetik Stats themes Runner dark, Runner light, Runner cyan, Signal dark and Signal light. A solid block of the theme colour always means "due now" (or the selected item).
 
 ### Front matter
 

@@ -64,28 +64,28 @@ namespace KinetikNotes
 
                 mgr.ShowLibrary();
                 await Task.Delay(1200);
-                Shot(Application.Current.Windows.OfType<LibraryWindow>().First(), "02-library.png", "#0A0A0A");
+                Shot(Application.Current.Windows.OfType<LibraryWindow>().First(), "02-library.png", "Bg");
                 mgr.ShowLibrary(settingsPage: true);
                 await Task.Delay(800);
-                Shot(Application.Current.Windows.OfType<LibraryWindow>().First(), "03-settings.png", "#0A0A0A");
+                Shot(Application.Current.Windows.OfType<LibraryWindow>().First(), "03-settings.png", "Bg");
 
                 mgr.QuickNote();
                 await Task.Delay(800);
                 var cap = Application.Current.Windows.OfType<QuickCaptureWindow>().First();
-                Shot(cap, "04-quick-note.png", "#161616");
+                Shot(cap, "04-quick-note.png", "Desktop");
                 cap.Close();
 
                 var rd = new ReminderDialog(mgr, "Week 50.md");
                 rd.Show(); await Task.Delay(600);
-                Shot(rd, "05-reminder.png", "#161616");
+                Shot(rd, "05-reminder.png", "Desktop");
                 rd.Close();
                 var ad = new AttachDialog(mgr, "Week 50.md");
                 ad.Show(); await Task.Delay(600);
-                Shot(ad, "06-attach.png", "#161616");
+                Shot(ad, "06-attach.png", "Desktop");
                 ad.Close();
                 var toast = Application.Current.Windows.OfType<ReminderToast>().FirstOrDefault();
                 Check(toast != null, "reminder pop-up open");
-                Shot(toast!, "07-toast.png", "#161616");
+                Shot(toast!, "07-toast.png", "Desktop");
 
                 // Tick a task through the window path and check the file.
                 var week = mgr.Get("Week 50.md")!;
@@ -97,7 +97,7 @@ namespace KinetikNotes
                 var w = mgr.WindowFor("Must have.md")!;
                 w.BeginEdit(false);
                 await Task.Delay(600);
-                Shot(w, "08-editing.png", "#161616");
+                Shot(w, "08-editing.png", "Desktop");
                 w.EndEdit();
 
                 mgr.SaveBody("Must have.md", mgr.Get("Must have.md")!.Revision, "# Must have\n\n- edited by self-test\n");
@@ -118,6 +118,22 @@ namespace KinetikNotes
 
                 await Task.Delay(800);
                 Desktop(mgr, "09-desktop-after.png");
+
+                // Every theme: the desktop and the library.
+                var lib = Application.Current.Windows.OfType<LibraryWindow>().First();
+                lib.Select("Week 50.md");
+                foreach (var theme in Themes.All)
+                {
+                    var st = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(System.Text.Json.JsonSerializer.Serialize(mgr.Settings))!;
+                    st.Theme = theme.Name;
+                    mgr.ApplySettings(st, false);
+                    lib.Refresh();
+                    await Task.Delay(700);
+                    var slug = theme.Name.ToLowerInvariant().Replace(' ', '-');
+                    Desktop(mgr, "theme-" + slug + "-desktop.png");
+                    Shot(lib, "theme-" + slug + "-library.png", "Bg");
+                }
+                Check(Themes.Current.Name == "Signal light", "themes applied in turn");
                 Log("PASS");
                 Application.Current.Shutdown(0);
             }
@@ -133,7 +149,7 @@ namespace KinetikNotes
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x16, 0x16, 0x16)), null, new Rect(0, 0, right - left, bottom - top));
+                dc.DrawRectangle((Brush)Application.Current.FindResource("Desktop"), null, new Rect(0, 0, right - left, bottom - top));
                 foreach (var w in ws.OrderBy(w => w.Topmost))
                 {
                     var fe = (FrameworkElement)w.Content;
@@ -153,7 +169,7 @@ namespace KinetikNotes
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {
-                dc.DrawRectangle(new SolidColorBrush((Color)ColorConverter.ConvertFromString(bg)), null, new Rect(0, 0, width, height));
+                dc.DrawRectangle((Brush)Application.Current.FindResource(bg), null, new Rect(0, 0, width, height));
                 dc.DrawRectangle(new VisualBrush(fe), null, new Rect(0, 0, width, height));
             }
             Save(dv, width, height, name);

@@ -1,6 +1,6 @@
 # Kinetik Notes 3.0.0
 
-A rewrite in WPF on .NET 10, with a window per note and the Kinetik Swiss grid look. Notes stay as they were: the same Markdown files and front matter.
+A rewrite in WPF on .NET 10, with a window per note and the Signal and Runner themes from Kinetik Stats (Runner dark, Runner light, Runner cyan, Signal dark, Signal light). Notes stay as they were: the same Markdown files and front matter.
 
 New:
 - Every note is its own window: snap to edges and other notes, group snapped notes, roll up, always on top, lock
