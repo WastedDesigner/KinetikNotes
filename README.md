@@ -28,7 +28,9 @@ Version 3 is a rewrite in WPF. Your notes don't change: same folder, same Markdo
 
 Moving from 2.x: Kinetik Notes 3 picks up your notes folder, subfolder setting, hotkeys and template from 2.x the first time it runs. Close 2.x first, as the two share hotkeys. Each note starts on the desktop; hide the ones you don't need from the library.
 
-![The notes library: a large count, filters, search, and the selected note's settings](screenshots/library.png)
+![The notes library in Runner dark: a large count, filters, search, and the selected note's settings](screenshots/library.png)
+
+![The notes library in Signal light](screenshots/library-signal-light.png)
 
 <img src="screenshots/quick-note.png" alt="Quick note window" width="420"> <img src="screenshots/reminder.png" alt="A reminder pop-up with snooze buttons" width="250">
 
