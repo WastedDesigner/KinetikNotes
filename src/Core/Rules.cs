@@ -222,7 +222,7 @@ namespace KinetikNotes.Core
                 for (double x = work.X + margin; x + w <= work.Right - margin; x += 40)
                 {
                     var c = new Box(x, y, w, h);
-                    if (!list.Any(t => t.Overlaps(c, 8))) return c;
+                    if (!list.Any(t => t.Overlaps(c, 16))) return c;
                 }
             int n = list.Count % 10;
             return new Box(work.X + margin + n * 28, work.Y + margin + n * 28, w, h);
