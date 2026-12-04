@@ -4,6 +4,7 @@ A rewrite in WPF on .NET 10, with a window per note and the Signal and Runner th
 
 New:
 - Every note is its own window: snap to edges and other notes, group snapped notes, roll up, always on top, lock
+- Pin notes to a screen edge: they tuck behind a tab and roll out sideways (left/right) or vertically (top/bottom) on hover
 - Edit Markdown in place (AvalonEdit) with autosave; paste screenshots into notes
 - Reminders with repeats, snooze and "hide until due"
 - Attach a note to an app or a window title (web pages)

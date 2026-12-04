@@ -4,6 +4,8 @@
         Title="Kinetik note" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" SizeToContent="Height" MaxHeight="760"
         UseLayoutRounding="True" ShowActivated="False" FontFamily="{DynamicResource BodyFont}">
+  <!-- Outer holds the card and, when the note is pinned to a screen edge, the tab that stays on the edge. -->
+  <Grid x:Name="Outer">
     <Grid x:Name="Root" Margin="10">
         <!-- Card -->
         <Border x:Name="Card" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line2}" BorderThickness="1">
@@ -109,4 +111,18 @@
             </Thumb.Template>
         </Thumb>
     </Grid>
+
+    <!-- Edge tab: shown when the note is pinned to a screen edge. Hover or click to roll the note out. -->
+    <Border x:Name="DockTab" Visibility="Collapsed" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line2}" BorderThickness="1"
+            Cursor="Hand" ToolTip="Hover to open · click to keep open · drag along the edge to move">
+        <DockPanel x:Name="DockTabPanel" LastChildFill="True">
+            <Border x:Name="DockTabRule" DockPanel.Dock="Top" Height="3" Background="{DynamicResource Ink}"/>
+            <StackPanel x:Name="DockTabContent" Margin="6,8" HorizontalAlignment="Center">
+                <TextBlock x:Name="DockTabIndex" Style="{StaticResource Mono}" Text="N°01" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="DockTabTitle" Style="{StaticResource Condensed}" FontSize="14" Text="NOTE" TextTrimming="CharacterEllipsis"
+                           HorizontalAlignment="Center" Margin="0,6,0,0"/>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+  </Grid>
 </Window>

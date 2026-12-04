@@ -119,6 +119,32 @@ namespace KinetikNotes
                 await Task.Delay(800);
                 Desktop(mgr, "09-desktop-after.png");
 
+                // Pinning to screen edges: tucked away behind a tab, rolls out on demand, unpins where it shows.
+                var pinned = mgr.WindowFor("Ideas.md")!;
+                foreach (var where in NoteWindow.Edges)
+                {
+                    pinned.Dock(where);
+                    await Task.Delay(500);
+                    var wa = SystemParameters.WorkArea;
+                    bool flush = where switch
+                    {
+                        "left" => Math.Abs(pinned.Left - wa.Left) < 2,
+                        "right" => Math.Abs(pinned.Left + pinned.ActualWidth - wa.Right) < 2,
+                        "top" => Math.Abs(pinned.Top - wa.Top) < 2,
+                        _ => Math.Abs(pinned.Top + pinned.ActualHeight - wa.Bottom) < 2,
+                    };
+                    Check(pinned.IsDocked && !pinned.IsExpanded && mgr.Place("Ideas.md").Edge == where && flush, "pinned to the " + where + " edge, tucked away");
+                    pinned.Expand(true);
+                    await Task.Delay(400);
+                    Check(pinned.IsExpanded, "rolls out from the " + where + " edge");
+                    Shot(pinned, "10-pinned-" + where + ".png", "Desktop");
+                }
+                pinned.Undock();
+                await Task.Delay(300);
+                Check(!pinned.IsDocked && mgr.Place("Ideas.md").Edge == "", "unpinned");
+                pinned.Dock("right");
+                await Task.Delay(300);
+
                 // Every theme: the desktop and the library.
                 var lib = Application.Current.Windows.OfType<LibraryWindow>().First();
                 lib.Select("Week 50.md");
