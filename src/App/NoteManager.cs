@@ -315,32 +315,43 @@ namespace KinetikNotes
             bool want = due || (!allHidden && place.Visible && !hiddenUntilReminder && attachOk);
             if (want)
             {
+                bool fresh = false;
                 if (!windows.TryGetValue(key, out var w))
                 {
                     w = new NoteWindow(this, n);
                     windows[key] = w;
-                    PlaceWindow(w, place);
+                    fresh = PlaceWindow(w, place);
                 }
                 w.Topmost = n.Doc.OnTop || n.Doc.Attach.Length > 0 || due;
                 if (!w.IsVisible) w.Show();
+                if (fresh) FindSpot(w, place);
             }
             else if (windows.TryGetValue(key, out var w) && w.IsVisible && !w.IsEditing) w.Hide();
         }
 
-        void PlaceWindow(NoteWindow w, NotePlace place)
+        /// <summary>Sizes and places a new window. Returns true when it has no saved spot yet (see FindSpot).</summary>
+        bool PlaceWindow(NoteWindow w, NotePlace place)
         {
             w.Width = Math.Max(NoteWindow.MinCardWidth, place.W) + NoteWindow.Inset2;
             if (place.H > 0) { w.SizeToContent = SizeToContent.Manual; w.Height = place.H + NoteWindow.Inset2; }
             var virt = new Box(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
             bool onScreen = !double.IsNaN(place.X) && !double.IsNaN(place.Y) && new Box(place.X, place.Y, place.W, 60).Overlaps(virt, -40);
-            if (!onScreen)
-            {
-                var work = SystemParameters.WorkArea;
-                var spot = Snapping.FreeSpot(CardBoxes(null), new Box(work.X, work.Y, work.Width, work.Height), place.W, place.H > 0 ? place.H : 220);
-                place.X = spot.X; place.Y = spot.Y;
-                SaveLayoutSoon();
-            }
+            if (onScreen) { w.Left = place.X - NoteWindow.Inset; w.Top = place.Y - NoteWindow.Inset; return false; }
+            // Shown off screen first, so its real height is known before choosing a free spot.
+            w.Left = virt.X - 10000; w.Top = virt.Y - 10000;
+            return true;
+        }
+
+        void FindSpot(NoteWindow w, NotePlace place)
+        {
+            w.UpdateLayout();
+            var work = SystemParameters.WorkArea;
+            var card = w.CardBox;
+            var key = windows.FirstOrDefault(kv => kv.Value == w).Key;
+            var spot = Snapping.FreeSpot(CardBoxes(key).Where(b => b.X > -5000), new Box(work.X, work.Y, work.Width, work.Height), card.W, card.H, 32);
+            place.X = spot.X; place.Y = spot.Y;
             w.Left = place.X - NoteWindow.Inset; w.Top = place.Y - NoteWindow.Inset;
+            SaveLayoutSoon();
         }
 
         /// <summary>The visible cards (without their shadow margin), except the given note's group.</summary>
