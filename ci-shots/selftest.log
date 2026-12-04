@@ -1,19 +1,21 @@
-self-test 3.0.0 2026-12-04T21:28:29
+self-test 3.0.0 2026-12-04T21:32:49
 ok   5 notes loaded (5)
 ok   note windows shown (4)
 ok   due reminder fired
-shot 01-desktop.png 1014x467
+shot 01-desktop.png 1014x457
 shot 02-library.png 1044x788
 shot 03-settings.png 1044x788
 shot 04-quick-note.png 600x307
-FAIL System.InvalidOperationException: Cannot set Visibility to Visible or call Show, ShowDialog, Close, or WindowInteropHelper.EnsureHandle while a Window is closing.
-   at System.Windows.Window.VerifyNotClosing()
-   at System.Windows.Window.InternalClose(Boolean shutdown, Boolean ignoreCancel)
-   at KinetikNotes.QuickCaptureWindow.<.ctor>b__5_2(Object s, EventArgs e) in D:\a\KinetikNotes\KinetikNotes\src\App\Panels.cs:line 208
-   at System.Windows.Window.WmActivate(IntPtr wParam)
-   at System.Windows.Window.WindowFilterMessage(IntPtr hwnd, Int32 msg, IntPtr wParam, IntPtr lParam, Boolean& handled)
-   at System.Windows.Interop.HwndSource.PublicHooksFilterMessage(IntPtr hwnd, Int32 msg, IntPtr wParam, IntPtr lParam, Boolean& handled)
-   at MS.Win32.HwndWrapper.WndProc(IntPtr hwnd, Int32 msg, IntPtr wParam, IntPtr lParam, Boolean& handled)
-   at MS.Win32.HwndSubclass.DispatcherCallbackOperation(Object o)
-   at System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate callback, Object args, Int32 numArgs)
-   at System.Windows.Threading.ExceptionWrapper.TryCatchWhen(Object source, Delegate callback, Object args, Int32 numArgs, Delegate catchHandler)
+shot 05-reminder.png 380x377
+shot 06-attach.png 460x323
+ok   reminder pop-up open
+shot 07-toast.png 330x223
+ok   tick a task
+ok   tick written to the file
+shot 08-editing.png 300x221
+ok   save body keeps front matter
+ok   weekly reminder moved on
+ok   pop-up closed
+ok   quick note saved with reminder
+shot 09-desktop-after.png 1014x457
+PASS
