@@ -8,6 +8,8 @@
 
 It's a small app with no account and no cloud. Point it at an Obsidian folder and the notes follow it live. It's part of the Kinetik apps, with [Kinetik Stats](https://github.com/WastedDesigner/Kinetik), and shares their Swiss grid look: black, condensed type, thin rules and one accent colour.
 
+![Notes on the desktop: a checklist, a note with a due reminder, and notes in the Kinetik Swiss grid style](screenshots/desktop.png)
+
 > **About this project:** I made this for my own desktop and decided to share it in case anyone else finds it useful. If you run into a bug or have an idea for a feature, please [open an issue](../../issues).
 
 ## What's new in 3.0
@@ -25,6 +27,10 @@ Version 3 is a rewrite in WPF. Your notes don't change: same folder, same Markdo
 - **Safer saving.** Every write checks the file hasn't changed underneath it. If another editor changed a note while you were typing, your version is kept as a separate note. The replaced version is kept in `.kinetik-recovery`, and deleted notes go there too.
 
 Moving from 2.x: Kinetik Notes 3 picks up your notes folder, subfolder setting, hotkeys and template from 2.x the first time it runs. Close 2.x first, as the two share hotkeys. Each note starts on the desktop; hide the ones you don't need from the library.
+
+![The notes library: a large count, filters, search, and the selected note's settings](screenshots/library.png)
+
+<img src="screenshots/quick-note.png" alt="Quick note window" width="420"> <img src="screenshots/reminder.png" alt="A reminder pop-up with snooze buttons" width="250">
 
 ## Features
 
