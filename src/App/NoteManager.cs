@@ -322,7 +322,7 @@ namespace KinetikNotes
                     windows[key] = w;
                     fresh = PlaceWindow(w, place);
                 }
-                w.Topmost = n.Doc.OnTop || n.Doc.Attach.Length > 0 || due;
+                w.Topmost = n.Doc.OnTop || n.Doc.Attach.Length > 0 || due || place.Edge.Length > 0;
                 if (!w.IsVisible) w.Show();
                 if (fresh) FindSpot(w, place);
             }
@@ -332,6 +332,7 @@ namespace KinetikNotes
         /// <summary>Sizes and places a new window. Returns true when it has no saved spot yet (see FindSpot).</summary>
         bool PlaceWindow(NoteWindow w, NotePlace place)
         {
+            if (place.Edge.Length > 0 && !double.IsNaN(place.X) && !double.IsNaN(place.Y)) { w.Left = place.X; w.Top = place.Y; return false; } // pinned: placed on Loaded
             w.Width = Math.Max(NoteWindow.MinCardWidth, place.W) + NoteWindow.Inset2;
             if (place.H > 0) { w.SizeToContent = SizeToContent.Manual; w.Height = place.H + NoteWindow.Inset2; }
             var virt = new Box(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
@@ -360,7 +361,7 @@ namespace KinetikNotes
             var group = exceptKey != null ? Place(exceptKey).Group : "";
             foreach (var kv in windows)
             {
-                if (!kv.Value.IsVisible || kv.Key.Equals(exceptKey, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!kv.Value.IsVisible || kv.Value.IsDocked || kv.Key.Equals(exceptKey, StringComparison.OrdinalIgnoreCase)) continue;
                 if (group.Length > 0 && Place(kv.Key).Group == group) continue;
                 yield return kv.Value.CardBox;
             }
@@ -373,7 +374,7 @@ namespace KinetikNotes
             place.X = box.X; place.Y = box.Y;
             if (place.Group.Length > 0 && (dx != 0 || dy != 0))
                 foreach (var kv in windows)
-                    if (kv.Value != w && Place(kv.Key).Group == place.Group && kv.Value.IsVisible)
+                    if (kv.Value != w && Place(kv.Key).Group == place.Group && kv.Value.IsVisible && !kv.Value.IsDocked)
                     {
                         kv.Value.Left += dx; kv.Value.Top += dy;
                         var p = Place(kv.Key); p.X += dx; p.Y += dy;
@@ -401,7 +402,7 @@ namespace KinetikNotes
                 var k = queue.Dequeue();
                 var box = windows[k].CardBox;
                 foreach (var kv in windows)
-                    if (kv.Value.IsVisible && !members.Contains(kv.Key) && Snapping.Touching(box, kv.Value.CardBox, 3)) { members.Add(kv.Key); queue.Enqueue(kv.Key); }
+                    if (kv.Value.IsVisible && !kv.Value.IsDocked && !members.Contains(kv.Key) && Snapping.Touching(box, kv.Value.CardBox, 3)) { members.Add(kv.Key); queue.Enqueue(kv.Key); }
             }
             if (members.Count < 2) { Notify("Snap another note against this one first, edge to edge, then group them."); return; }
             foreach (var k in members) Place(k).Group = group;
@@ -445,7 +446,7 @@ namespace KinetikNotes
         public void Focus(string key)
         {
             SetVisible(key, true);
-            if (windows.TryGetValue(key, out var w)) { if (!w.IsVisible) w.Show(); w.Activate(); w.Flash(); }
+            if (windows.TryGetValue(key, out var w)) { if (!w.IsVisible) w.Show(); w.Activate(); w.Reveal(); w.Flash(); }
         }
 
         public void SaveLayoutSoon() { layoutTimer.Stop(); layoutTimer.Start(); }

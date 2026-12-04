@@ -44,6 +44,7 @@ namespace KinetikNotes
             note = n;
             autosave = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
             autosave.Tick += (s, e) => { autosave.Stop(); Save(); };
+            InitDock();
             SourceInitialized += (s, e) => Native.MakeToolWindow(this);
             Activated += (s, e) => { BracketTopLeft.Visibility = BracketBottomRight.Visibility = Visibility.Visible; };
             Deactivated += (s, e) =>
@@ -154,7 +155,9 @@ namespace KinetikNotes
             else right = "Edited " + Friendly(note.Modified);
             if (mgr.GroupSize(NoteKey) > 1) right = "Group · " + right;
             FooterRight.Text = right;
-            Topmost = d.OnTop || d.Attach.Length > 0 || due;
+            Topmost = d.OnTop || d.Attach.Length > 0 || due || IsDocked;
+            if (IsDocked) RollButton.Visibility = Visibility.Collapsed;
+            RefreshDockTab();
         }
 
         static string Friendly(DateTime t)
@@ -354,7 +357,7 @@ namespace KinetikNotes
         void Header_Down(object sender, MouseButtonEventArgs e)
         {
             if (e.OriginalSource is DependencyObject src && FindParent<Button>(src) != null) return;
-            if (e.ClickCount == 2) { RollButton_Click(this, new RoutedEventArgs()); e.Handled = true; return; }
+            if (e.ClickCount == 2) { if (!IsDocked) RollButton_Click(this, new RoutedEventArgs()); e.Handled = true; return; }
             Activate();
             if (note.Doc.Locked) return;
             dragging = true;
@@ -369,6 +372,17 @@ namespace KinetikNotes
         {
             if (!dragging) return;
             var now = CursorDip();
+            if (IsDocked)
+            {
+                // Pulling a pinned note away from its edge unpins it.
+                if (Math.Abs(now.X - dragStartMouse.X) + Math.Abs(now.Y - dragStartMouse.Y) < 8) return;
+                Undock();
+                dragStartMouse = now;
+                dragStartPos = new Point(Left, Top);
+                lastLeft = Left; lastTop = Top;
+                return;
+            }
+            TrackDropEdge();
             double left = dragStartPos.X + (now.X - dragStartMouse.X);
             double top = dragStartPos.Y + (now.Y - dragStartMouse.Y);
             if (mgr.Settings.Snap && (Keyboard.Modifiers & ModifierKeys.Shift) == 0)
@@ -387,6 +401,7 @@ namespace KinetikNotes
             if (!dragging) return;
             dragging = false;
             Header.ReleaseMouseCapture();
+            if (!IsDocked && DropOnEdge()) return;
             mgr.WindowMoved(NoteKey, this, 0, 0, true);
         }
 
@@ -419,6 +434,7 @@ namespace KinetikNotes
 
         void RollButton_Click(object sender, RoutedEventArgs e)
         {
+            if (IsDocked) return;
             var place = mgr.Place(NoteKey);
             if (editing) EndEdit();
             place.Rolled = !place.Rolled;
@@ -469,6 +485,7 @@ namespace KinetikNotes
             m.Items.Add(Menus.Item(d.Remind.HasValue ? "Reminder · " + Reminders.Describe(d.Remind.Value, DateTime.Now) + "…" : "Remind me…", () => new ReminderDialog(mgr, NoteKey) { Owner = this }.ShowDialog()));
             m.Items.Add(Menus.Item(d.Attach.Length > 0 ? "Attached · change…" : "Attach to app or website…", () => new AttachDialog(mgr, NoteKey) { Owner = this }.ShowDialog()));
             if (d.Attach.Length > 0) m.Items.Add(Menus.Item("Detach", () => mgr.Attach(NoteKey, null)));
+            m.Items.Add(EdgeMenu());
             if (mgr.GroupSize(NoteKey) > 1) m.Items.Add(Menus.Item("Ungroup", () => mgr.Ungroup(NoteKey)));
             else m.Items.Add(Menus.Item("Group with touching notes", () => mgr.GroupTouching(NoteKey)));
             m.Items.Add(new Separator());
@@ -484,6 +501,8 @@ namespace KinetikNotes
                 if (MessageBox.Show(this, "Delete “" + d.Title + "”?\n\nThe file is moved to the .kinetik-recovery folder beside it, so you can get it back.", "Kinetik Notes", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
                     mgr.Delete(NoteKey);
             }));
+            m.Opened += (s, e) => menuOpen = true;
+            m.Closed += (s, e) => { menuOpen = false; ScheduleCollapse(); };
             if (target != null) { m.PlacementTarget = target; m.Placement = PlacementMode.Bottom; }
             else m.Placement = PlacementMode.MousePoint;
             m.IsOpen = true;

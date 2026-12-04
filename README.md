@@ -17,6 +17,7 @@ It's a small app with no account and no cloud. Point it at an Obsidian folder an
 Version 3 is a rewrite in WPF. Your notes don't change: same folder, same Markdown, same front matter.
 
 - **A window per note.** Each note floats on its own. Notes **snap** to screen edges and to each other (hold Shift to move freely), and notes snapped edge to edge can be **grouped** so they move together.
+- **Pin a note to a screen edge.** Drag a note until the pointer touches the edge of the screen (the note fades to show it will pin), or right-click → *Pin to screen edge*. It tucks away behind a small tab and rolls out when you hover over the tab: sideways from the left and right edges, up or down from the top and bottom. Click the tab to keep it open, drag the tab to slide it along the edge, and drag the note's title away from the edge to unpin it.
 - **Edit in place.** Double-click a note (or press Enter) to edit its Markdown, with highlighting. Esc goes back. Changes save as you type. Lists continue when you press Enter.
 - **Paste screenshots.** Ctrl+V with a picture on the clipboard saves it to an `assets` folder and shows it in the note.
 - **Reminders.** One-off or repeating (daily, weekdays, weekly, monthly). When one is due the note's title bar turns solid accent, it comes to the front, and a pop-up offers Snooze 10 min, 1 hour, Tomorrow or Done. A note can also **hide until its reminder**.
@@ -28,7 +29,9 @@ Version 3 is a rewrite in WPF. Your notes don't change: same folder, same Markdo
 
 Moving from 2.x: Kinetik Notes 3 picks up your notes folder, subfolder setting, hotkeys and template from 2.x the first time it runs. Close 2.x first, as the two share hotkeys. Each note starts on the desktop; hide the ones you don't need from the library.
 
-![The notes library: a large count, filters, search, and the selected note's settings](screenshots/library.png)
+![The notes library in Runner dark: a large count, filters, search, and the selected note's settings](screenshots/library.png)
+
+![The notes library in Signal light](screenshots/library-signal-light.png)
 
 <img src="screenshots/quick-note.png" alt="Quick note window" width="420"> <img src="screenshots/reminder.png" alt="A reminder pop-up with snooze buttons" width="250">
 
@@ -38,7 +41,7 @@ Moving from 2.x: Kinetik Notes 3 picks up your notes folder, subfolder setting, 
 - **Tick tasks** (`- [ ] …`) right on the note; the file is updated
 - **Markdown view:** headings, tasks, nested lists, quotes, code, links, `#tags`, pictures
 - **Per-note options in front matter**, so Obsidian sees them too (see below)
-- **Snapping, groups, roll up, always on top, lock, opacity**
+- **Snapping, groups, roll up, always on top, lock, opacity, pinning to screen edges**
 - **Reminders** with repeats and snooze; **attached notes** for apps and web pages
 - **Library** with filters, folders, tags and search
 - **Hotkeys:** Ctrl+Alt+N shows or hides every note, Ctrl+Alt+Space quick note, Ctrl+Alt+L library

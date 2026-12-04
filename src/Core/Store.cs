@@ -141,6 +141,8 @@ namespace KinetikNotes.Core
         public double H { get; set; } = 0;           // 0 = fit the content
         public bool Visible { get; set; } = true;
         public bool Rolled { get; set; }
+        /// <summary>"" or the screen edge the note is pinned to: left, right, top or bottom. X/Y then hold the spot on that edge.</summary>
+        public string Edge { get; set; } = "";
         public string Group { get; set; } = "";
         public int Number { get; set; }
     }

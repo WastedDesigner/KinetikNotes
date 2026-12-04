@@ -200,6 +200,7 @@ namespace KinetikNotes
             else if (d.Remind.HasValue) text = "Remind " + Reminders.Describe(d.Remind.Value, DateTime.Now);
             else if (d.Attach.Length > 0) text = "Attached";
             else if (mgr.GroupSize(n.Key) > 1) text = "Group · " + mgr.GroupSize(n.Key);
+            else if (mgr.Place(n.Key).Visible && mgr.Place(n.Key).Edge.Length > 0) text = "On " + mgr.Place(n.Key).Edge + " edge";
             else if (mgr.Place(n.Key).Visible) text = mgr.Place(n.Key).Rolled ? "Rolled up" : "On desktop";
             else text = "In library";
             return new Border

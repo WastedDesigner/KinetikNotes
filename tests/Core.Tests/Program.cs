@@ -195,10 +195,11 @@ static class Program
         var layout = new Layout();
         var p = layout.For("a.md", true);
         p.X = 10;
+        p.Edge = "left";
         var q = layout.For("b.md", false);
         Json.Save(path, layout);
         var back = Json.LoadOrNew<Layout>(path);
-        Check(back.Notes["a.md"].X == 10 && double.IsNaN(back.Notes["b.md"].X) && back.Notes["b.md"].Number == 2 && back.NextNumber == 3, "layout round trip with NaN");
+        Check(back.Notes["a.md"].X == 10 && back.Notes["a.md"].Edge == "left" && back.Notes["b.md"].Edge == "" && double.IsNaN(back.Notes["b.md"].X) && back.Notes["b.md"].Number == 2 && back.NextNumber == 3, "layout round trip with NaN");
         Check(back.Notes.ContainsKey("A.MD"), "layout keys ignore case");
         back.Rename("a.md", "c.md");
         Check(back.Notes.ContainsKey("c.md") && !back.Notes.ContainsKey("a.md"), "rename keeps the place");
