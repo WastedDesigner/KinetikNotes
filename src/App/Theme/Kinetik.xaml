@@ -35,7 +35,7 @@
     <!-- Small mono label: index numbers, metadata, hints -->
     <Style x:Key="Mono" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{DynamicResource MonoFont}"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     </Style>
     <Style x:Key="Condensed" TargetType="TextBlock">

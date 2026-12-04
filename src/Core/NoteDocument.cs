@@ -27,7 +27,7 @@ namespace KinetikNotes.Core
     public sealed class NoteDocument
     {
         public string Title = "";
-        public string? Color;
+        public string? Color, Bg, Font; // Bg: null follows Color, "none", or a colour
         public bool Pinned, OnTop, Locked, HideUntilReminder;
         public DateTime? Due, Remind;
         public string Repeat = "";
@@ -39,7 +39,11 @@ namespace KinetikNotes.Core
         public string Body = "";   // the text after the front matter
         public string Plain = "";  // body without Markdown, for search and previews
 
-        public static readonly string[] Colours = { "white", "yellow", "orange", "pink", "purple", "blue", "green" };
+        public static readonly string[] Colours = { "white", "yellow", "orange", "red", "pink", "purple", "indigo", "blue", "teal", "green", "lime", "brown", "grey" };
+
+        static readonly Regex HexRx = new Regex(@"^#[0-9A-Fa-f]{6}$");
+        /// <summary>A named note colour or a #RRGGBB value.</summary>
+        public static bool IsColour(string? c) => c != null && (Colours.Contains(c) || HexRx.IsMatch(c));
 
         static readonly Regex TaskRx = new Regex(@"^(\s*)[-*+]\s+\[([ xX])\]\s?(.*)$");
         public static readonly Regex TaskLineRx = new Regex(@"^(\s*[-*+]\s+\[)([ xX])(\].*)$");
@@ -132,8 +136,14 @@ namespace KinetikNotes.Core
             if (Meta.TryGetValue("color", out var c) || Meta.TryGetValue("colour", out c))
             {
                 c = c.Trim().ToLowerInvariant();
-                if (Colours.Contains(c)) Color = c;
+                if (IsColour(c)) Color = c;
             }
+            if (Meta.TryGetValue("bg", out var bg))
+            {
+                bg = bg.Trim().ToLowerInvariant();
+                if (bg == "none" || IsColour(bg)) Bg = bg;
+            }
+            if (Meta.TryGetValue("font", out var f) && f.Trim().Length > 0 && f.Length < 60) Font = f.Trim();
             Pinned = Flag("pinned"); OnTop = Flag("ontop"); Locked = Flag("locked"); HideUntilReminder = Flag("hideuntilremind");
             Due = Date("due"); Remind = Date("remind");
             if (Meta.TryGetValue("repeat", out var r)) Repeat = Reminders.NormaliseRepeat(r);

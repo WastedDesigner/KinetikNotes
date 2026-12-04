@@ -25,8 +25,8 @@ namespace KinetikNotes
         static Color C(int r, int g, int b) => Color.FromRgb((byte)r, (byte)g, (byte)b);
         static Color[] P(params Color[] c) => c;
 
-        const string SignalDisplay = "Impact, Arial Narrow, Arial", SignalTitle = "Arial Narrow, Bahnschrift SemiBold Condensed, Arial", SignalBody = "Arial", SignalLabel = "Arial Narrow, Bahnschrift Condensed, Arial";
-        const string RunnerDisplay = "Bahnschrift Bold Condensed, Bahnschrift", RunnerTitle = "Bahnschrift SemiBold Condensed, Bahnschrift", RunnerBody = "Bahnschrift, Segoe UI", RunnerLabel = "Bahnschrift Condensed, Bahnschrift";
+        const string SignalDisplay = "Impact, Arial Narrow, Arial", SignalTitle = "Arial Narrow, Bahnschrift SemiBold Condensed, Arial", SignalBody = "Arial", SignalLabel = "Arial, Segoe UI";
+        const string RunnerDisplay = "Bahnschrift Bold Condensed, Bahnschrift", RunnerTitle = "Bahnschrift SemiBold Condensed, Bahnschrift", RunnerBody = "Bahnschrift, Segoe UI", RunnerLabel = "Bahnschrift SemiCondensed, Bahnschrift";
 
         public static readonly Theme[] All =
         {

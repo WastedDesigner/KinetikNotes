@@ -245,14 +245,14 @@ namespace KinetikNotes
             var key = n.Key;
 
             // Preview card
-            var card = new Border { Background = R("Panel"), BorderBrush = R("Line2"), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 0, 20) };
+            var card = new Border { Background = Palette.Fill(d, "Panel"), BorderBrush = R("Line2"), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 0, 20) };
             var cs = new StackPanel();
             cs.Children.Add(new Border { Height = 3, Background = Palette.Brush(d.Color) });
             var inner = new StackPanel { Margin = new Thickness(14) };
             inner.Children.Add(new TextBlock { Text = "N°" + place.Number.ToString("00") + (n.Folder.Length > 0 ? " · " + n.Folder : ""), Style = (Style)FindResource("Mono"), Margin = new Thickness(0, 0, 0, 6) });
             inner.Children.Add(new TextBlock { Text = d.Title.ToUpperInvariant(), Style = (Style)FindResource("Condensed"), FontSize = 22, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
             var lines = d.Plain.Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0 && x != d.Title).Take(6);
-            inner.Children.Add(new TextBlock { Text = string.Join("\n", lines), Foreground = R("Ink2"), FontSize = 13, TextWrapping = TextWrapping.Wrap });
+            inner.Children.Add(new TextBlock { Text = string.Join("\n", lines), Foreground = R("Ink2"), FontSize = 14, TextWrapping = TextWrapping.Wrap, FontFamily = NoteStyle.Family(d.Font) ?? (FontFamily)FindResource("BodyFont") });
             cs.Children.Add(inner);
             card.Child = cs;
             Detail.Children.Add(card);
@@ -274,6 +274,20 @@ namespace KinetikNotes
                 swatches.Children.Add(sw);
             }
             Detail.Children.Add(swatches);
+            var style = new WrapPanel { Margin = new Thickness(0, 0, 0, 14) };
+            foreach (var (title, items) in new[] { ("Background…", NoteStyle.ColourItems(mgr, key, d, true)), ("Typeface…", NoteStyle.FontItems(mgr, key, d)) })
+            {
+                var list = items;
+                var btn = SmallButton(title, () => { });
+                btn.Click += (s, e) =>
+                {
+                    var cm = new ContextMenu { PlacementTarget = btn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+                    foreach (var i in list) cm.Items.Add(i);
+                    cm.IsOpen = true;
+                };
+                style.Children.Add(btn);
+            }
+            Detail.Children.Add(style);
 
             Detail.Children.Add(Toggle("Show on desktop", place.Visible, v => mgr.SetVisible(key, v)));
             Detail.Children.Add(Toggle("Always on top", d.OnTop, v => mgr.SetMeta(key, "ontop", v ? "true" : null)));

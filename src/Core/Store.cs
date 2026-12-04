@@ -190,7 +190,7 @@ namespace KinetikNotes.Core
         public int SnapDistance { get; set; } = 14;
         public int SnapGap { get; set; } = 0;
         public int Opacity { get; set; } = 100;
-        public double FontSize { get; set; } = 14;
+        public double FontSize { get; set; } = 15;
         public bool Shadows { get; set; } = true;
         public string Template { get; set; } = "# New note\n\n- [ ] ";
         public bool Migrated2x { get; set; }

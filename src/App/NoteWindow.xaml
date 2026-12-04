@@ -3,12 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Kinetik note" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" SizeToContent="Height" MaxHeight="760"
-        UseLayoutRounding="True" ShowActivated="False" FontFamily="{DynamicResource BodyFont}">
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" ShowActivated="False" FontFamily="{DynamicResource BodyFont}">
   <!-- Outer holds the card and, when the note is pinned to a screen edge, the tab that stays on the edge. -->
   <Grid x:Name="Outer">
     <Grid x:Name="Root" Margin="10">
         <!-- Card -->
-        <Border x:Name="Card" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line2}" BorderThickness="1">
+        <Border x:Name="Card" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line2}" BorderThickness="1"
+                AllowDrop="True" PreviewDragOver="Card_DragOver" PreviewDrop="Card_Drop">
             <Border.Effect>
                 <DropShadowEffect x:Name="Shadow" BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.45" Color="Black"/>
             </Border.Effect>

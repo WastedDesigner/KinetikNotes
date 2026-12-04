@@ -18,7 +18,7 @@ namespace KinetikNotes
     /// </summary>
     public partial class NoteWindow
     {
-        public const double TabThickness = 30;
+        public const double TabThickness = 38;
         public static readonly string[] Edges = { "left", "right", "top", "bottom" };
 
         string edge = "";
@@ -82,13 +82,13 @@ namespace KinetikNotes
                 Grid.SetColumn(Root, card); Grid.SetColumn(DockTab, tab);
                 Grid.SetRow(Root, 0); Grid.SetRow(DockTab, 0);
                 Root.Margin = new Thickness(0, Inset, 0, Inset);
-                DockTab.Width = TabThickness; DockTab.Height = double.NaN; DockTab.MaxHeight = 220; DockTab.MaxWidth = double.PositiveInfinity;
+                DockTab.Width = TabThickness; DockTab.MaxHeight = double.PositiveInfinity; DockTab.MaxWidth = double.PositiveInfinity;
                 DockTab.VerticalAlignment = VerticalAlignment.Top; DockTab.HorizontalAlignment = HorizontalAlignment.Stretch;
                 DockTab.Margin = new Thickness(0, Inset, 0, 0);
                 DockPanel.SetDock(DockTabRule, System.Windows.Controls.Dock.Top); DockTabRule.Height = 3; DockTabRule.Width = double.NaN;
                 DockTabContent.Orientation = Orientation.Vertical; DockTabContent.Margin = new Thickness(0, 8, 0, 8);
-                DockTabTitle.LayoutTransform = new RotateTransform(90);
-                DockTabTitle.MaxWidth = 170; DockTabTitle.Margin = new Thickness(0, 8, 0, 0);
+                DockTabTitle.LayoutTransform = new RotateTransform(edge == "left" ? 270 : 90);
+                DockTabTitle.Margin = new Thickness(0, 10, 0, 0);
             }
             else
             {
@@ -97,13 +97,13 @@ namespace KinetikNotes
                 Grid.SetRow(Root, card); Grid.SetRow(DockTab, tab);
                 Grid.SetColumn(Root, 0); Grid.SetColumn(DockTab, 0);
                 Root.Margin = new Thickness(Inset, 0, Inset, 0);
-                DockTab.Height = TabThickness; DockTab.Width = double.NaN; DockTab.MaxWidth = 240; DockTab.MaxHeight = double.PositiveInfinity;
+                DockTab.Height = TabThickness; DockTab.MaxWidth = double.PositiveInfinity; DockTab.MaxHeight = double.PositiveInfinity;
                 DockTab.HorizontalAlignment = HorizontalAlignment.Left; DockTab.VerticalAlignment = VerticalAlignment.Stretch;
                 DockTab.Margin = new Thickness(Inset, 0, 0, 0);
                 DockPanel.SetDock(DockTabRule, System.Windows.Controls.Dock.Left); DockTabRule.Width = 3; DockTabRule.Height = double.NaN;
                 DockTabContent.Orientation = Orientation.Horizontal; DockTabContent.Margin = new Thickness(10, 0, 12, 0);
                 DockTabTitle.LayoutTransform = Transform.Identity;
-                DockTabTitle.MaxWidth = 180; DockTabTitle.Margin = new Thickness(10, 0, 0, 0);
+                DockTabTitle.Margin = new Thickness(10, 0, 0, 0);
                 DockTabIndex.VerticalAlignment = DockTabTitle.VerticalAlignment = VerticalAlignment.Center;
             }
             DockTab.Visibility = Visibility.Visible;
@@ -329,10 +329,25 @@ namespace KinetikNotes
             DockTabIndex.Text = "N°" + mgr.Place(NoteKey).Number.ToString("00");
             DockTabTitle.Text = d.Title.ToUpperInvariant();
             DockTabRule.Background = Palette.Brush(d.Color);
-            DockTab.Background = due ? (Brush)FindResource("Accent") : (Brush)FindResource("Panel");
+            SizeTab();
+            DockTab.Background = due ? (Brush)FindResource("Accent") : Palette.Fill(d, "Panel");
             DockTabTitle.Foreground = due ? (Brush)FindResource("OnAccent") : (Brush)FindResource("Ink");
             DockTabIndex.Foreground = due ? (Brush)FindResource("OnAccent") : (Brush)FindResource("Muted");
             if (due) Expand(true);
+        }
+
+        /// <summary>A tab long enough to read the whole title: as long as the title, between 160 and 420 px.</summary>
+        void SizeTab()
+        {
+            DockTabTitle.FontSize = 17;
+            var ft = new FormattedText(DockTabTitle.Text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                new Typeface(DockTabTitle.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 17, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            double length = Math.Min(420, Math.Max(160, ft.Width + 80)); // 80: the number above or beside the title, and padding
+            double text = length - 80;
+            DockTabTitle.MaxWidth = text;
+            DockTabTitle.TextTrimming = TextTrimming.CharacterEllipsis;
+            if (Sideways) { DockTab.Height = length; DockTab.Width = TabThickness; }
+            else { DockTab.Width = length; DockTab.Height = TabThickness; }
         }
 
         MenuItem EdgeMenu()

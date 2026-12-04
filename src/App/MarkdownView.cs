@@ -12,30 +12,139 @@ using KinetikNotes.Core;
 
 namespace KinetikNotes
 {
-    /// <summary>Note colours: the thin rule along a note's top. "white" (no colour) follows the theme's ink.</summary>
+    /// <summary>Note colours: the thin rule along a note's top, and a tint for the card. "white" (no colour) follows the theme's ink.</summary>
     static class Palette
     {
         public static readonly Dictionary<string, string> Hex = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["yellow"] = "#FFD400", ["orange"] = "#FF7A1A", ["pink"] = "#FF6FA8",
-            ["purple"] = "#9B8CFF", ["blue"] = "#3EC6E0", ["green"] = "#5BD68A",
+            ["yellow"] = "#FFD400", ["orange"] = "#FF7A1A", ["red"] = "#FF4D4D", ["pink"] = "#FF6FA8", ["purple"] = "#9B8CFF", ["indigo"] = "#5B6BFF",
+            ["blue"] = "#3EC6E0", ["teal"] = "#20C9A6", ["green"] = "#5BD68A", ["lime"] = "#B8E02E", ["brown"] = "#B07A4F", ["grey"] = "#9AA5A8",
         };
 
         static readonly Dictionary<string, SolidColorBrush> cache = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
 
+        public static bool TryColor(string? name, out Color c)
+        {
+            c = default;
+            if (name == null) return false;
+            if (Hex.TryGetValue(name, out var h)) name = h;
+            if (!NoteDocument.IsColour(name) || name[0] != '#') return false;
+            c = (Color)ColorConverter.ConvertFromString(name);
+            return true;
+        }
+
         public static Brush Brush(string? name)
         {
-            if (name == null || !Hex.ContainsKey(name)) return (Brush)Application.Current.FindResource("Ink");
-            if (!cache.TryGetValue(name, out var b))
-            {
-                b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(Hex[name]));
-                b.Freeze();
-                cache[name] = b;
-            }
+            if (!TryColor(name, out var c)) return (Brush)Application.Current.FindResource("Ink");
+            if (!cache.TryGetValue(name!, out var b)) { b = new SolidColorBrush(c); b.Freeze(); cache[name!] = b; }
             return b;
         }
 
-        public static string Label(string name) => name == "white" ? "Plain" : char.ToUpper(name[0]) + name.Substring(1);
+        /// <summary>The card (or editor) background: the theme's own colour, tinted by the note's background or, failing that, its colour.</summary>
+        public static Brush Fill(NoteDocument d, string themeKey)
+        {
+            var baseBrush = (Brush)Application.Current.FindResource(themeKey);
+            string? src = d.Bg == "none" ? null : d.Bg ?? d.Color;
+            if (!TryColor(src, out var tint) || !(baseBrush is SolidColorBrush sb)) return baseBrush;
+            double t = d.Bg != null ? 0.34 : 0.18;
+            var p = sb.Color;
+            var b = new SolidColorBrush(Color.FromRgb((byte)(p.R + (tint.R - p.R) * t), (byte)(p.G + (tint.G - p.G) * t), (byte)(p.B + (tint.B - p.B) * t)));
+            b.Freeze();
+            return b;
+        }
+
+        public static string Label(string name) => name == "white" ? "Plain" : name[0] == '#' ? name.ToUpperInvariant() : char.ToUpper(name[0]) + name.Substring(1);
+    }
+
+    /// <summary>Typefaces a note can use, and the colour, background and typeface menus shared by the note and the library.</summary>
+    static class NoteStyle
+    {
+        static readonly string[] Wanted =
+        {
+            "Segoe UI", "Bahnschrift", "Calibri", "Verdana", "Trebuchet MS", "Arial", "Arial Narrow", "Georgia", "Cambria", "Palatino Linotype",
+            "Segoe Print", "Ink Free", "Comic Sans MS", "Cascadia Mono", "Consolas", "Courier New", "Impact",
+        };
+        static List<string>? installed;
+
+        public static List<string> Fonts()
+        {
+            if (installed != null) return installed;
+            var have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var f in Fonts_()) have.Add(f);
+            installed = new List<string>();
+            foreach (var w in Wanted) if (have.Contains(w)) installed.Add(w);
+            return installed;
+        }
+        static IEnumerable<string> Fonts_() { foreach (var f in System.Windows.Media.Fonts.SystemFontFamilies) yield return f.Source; }
+
+        public static FontFamily? Family(string? name) => string.IsNullOrEmpty(name) ? null : new FontFamily(name);
+
+        static object Swatch(string label, string? colour)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(new Border { Width = 12, Height = 12, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
+                Background = colour == null ? Brushes.Transparent : Palette.Brush(colour), BorderBrush = (Brush)Application.Current.FindResource("Line3"), BorderThickness = new Thickness(1) });
+            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+            return row;
+        }
+
+        static string? Custom(string? current)
+        {
+            using var dlg = new System.Windows.Forms.ColorDialog { FullOpen = true };
+            if (Palette.TryColor(current, out var c)) dlg.Color = System.Drawing.Color.FromArgb(c.R, c.G, c.B);
+            if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return null;
+            return "#" + dlg.Color.R.ToString("X2") + dlg.Color.G.ToString("X2") + dlg.Color.B.ToString("X2");
+        }
+
+        /// <summary>Menu items for "color" (bg=false) or "bg" (bg=true).</summary>
+        public static List<Control> ColourItems(NoteManager mgr, string key, NoteDocument d, bool bg)
+        {
+            string meta = bg ? "bg" : "color";
+            string? current = bg ? d.Bg : d.Color;
+            var items = new List<Control>();
+            void Set(string? v) => mgr.SetMeta(key, meta, v == null ? null : v[0] == '#' ? "\"" + v + "\"" : v);
+            if (bg)
+            {
+                items.Add(Menus.Item("Match the colour", () => Set(null), isChecked: current == null));
+                items.Add(Menus.Item("No tint", () => Set("none"), isChecked: current == "none"));
+                items.Add(new Separator());
+            }
+            foreach (var c in NoteDocument.Colours)
+            {
+                var name = c;
+                if (bg && c == "white") continue;
+                var item = Menus.Item("", () => Set(!bg && name == "white" ? null : name), isChecked: (current ?? (bg ? "" : "white")) == c);
+                item.Header = Swatch(Palette.Label(c), c == "white" ? null : c);
+                items.Add(item);
+            }
+            var custom = Menus.Item("Custom…", () => { var v = Custom(current); if (v != null) Set(v); }, isChecked: current != null && current[0] == '#');
+            items.Add(new Separator());
+            items.Add(custom);
+            return items;
+        }
+
+        public static List<Control> FontItems(NoteManager mgr, string key, NoteDocument d)
+        {
+            var items = new List<Control> { Menus.Item("Theme default", () => mgr.SetMeta(key, "font", null), isChecked: string.IsNullOrEmpty(d.Font)), new Separator() };
+            foreach (var f in Fonts())
+            {
+                var name = f;
+                var item = Menus.Item("", () => mgr.SetMeta(key, "font", name), isChecked: string.Equals(d.Font, f, StringComparison.OrdinalIgnoreCase));
+                item.Header = new TextBlock { Text = f, FontFamily = new FontFamily(f), FontSize = 15 };
+                items.Add(item);
+            }
+            return items;
+        }
+
+        public static void AddTo(ItemsControl menu, NoteManager mgr, string key, NoteDocument d)
+        {
+            foreach (var (title, list) in new[] { ("Colour", ColourItems(mgr, key, d, false)), ("Background", ColourItems(mgr, key, d, true)), ("Typeface", FontItems(mgr, key, d)) })
+            {
+                var m = new MenuItem { Header = title };
+                foreach (var i in list) m.Items.Add(i);
+                menu.Items.Add(m);
+            }
+        }
     }
 
     /// <summary>Draws a note's Markdown as WPF elements: headings, tasks you can tick, bullets, quotes, code and pictures.</summary>
@@ -44,10 +153,15 @@ namespace KinetikNotes
         static Brush R(string key) => (Brush)Application.Current.FindResource(key);
         static FontFamily F(string key) => (FontFamily)Application.Current.FindResource(key);
 
+        static string curDir = "";
+        static FontFamily? curFont;
+
         public static IEnumerable<UIElement> Build(NoteFile note, double size, Action<int> toggle, bool locked)
         {
             var list = new List<UIElement>();
             var dir = System.IO.Path.GetDirectoryName(note.Path) ?? "";
+            curDir = dir;
+            curFont = NoteStyle.Family(note.Doc.Font);
             bool lastBlank = true;
             bool skippedTitle = false;
             foreach (var l in note.Doc.Lines)
@@ -174,7 +288,7 @@ namespace KinetikNotes
             var tb = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = margin, Foreground = R("Ink"), FontSize = size, LineHeight = Math.Round(size * 1.45) };
             if (heading)
             {
-                tb.FontFamily = F("TitleFont");
+                tb.FontFamily = curFont ?? F("TitleFont");
                 tb.FontWeight = FontWeights.SemiBold;
                 tb.Text = NoteDocument.Strip(s).ToUpperInvariant();
                 tb.LineHeight = Math.Round(size * 1.15);
@@ -201,6 +315,15 @@ namespace KinetikNotes
         static Inline Link(string text, string url)
         {
             var link = new Hyperlink(new Run(text)) { Foreground = R("Highlight"), TextDecorations = TextDecorations.Underline };
+            if (!url.Contains(":"))
+            {
+                // A file or folder beside the note, such as one added by drag and drop.
+                var rel = Uri.UnescapeDataString(url).Trim('<', '>');
+                string path;
+                try { path = System.IO.Path.GetFullPath(System.IO.Path.Combine(curDir, rel)); } catch (ArgumentException) { return link; }
+                if (System.IO.File.Exists(path) || System.IO.Directory.Exists(path)) { link.ToolTip = "Open " + System.IO.Path.GetFileName(path); link.Click += (s, e) => NoteManager.Shell(path); }
+                return link;
+            }
             if (Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https" || u.Scheme == "mailto" || u.Scheme == "obsidian"))
             {
                 link.ToolTip = url;

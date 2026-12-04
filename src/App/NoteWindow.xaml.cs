@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -115,6 +116,14 @@ namespace KinetikNotes
             Render();
         }
 
+        void ApplyEditorStyle()
+        {
+            if (editor == null) return;
+            editor.Background = Palette.Fill(note.Doc, "Well");
+            var face = NoteStyle.Family(note.Doc.Font);
+            if (face != null) editor.FontFamily = face; else editor.SetResourceReference(Control.FontFamilyProperty, "BodyFont");
+        }
+
         public void RefreshChrome()
         {
             var d = note.Doc;
@@ -123,6 +132,10 @@ namespace KinetikNotes
             IndexText.Text = "N°" + place.Number.ToString("00");
             TitleText.Text = d.Title.ToUpperInvariant();
             ColourRule.Background = Palette.Brush(d.Color);
+            Card.Background = Palette.Fill(d, "Panel");
+            var face = NoteStyle.Family(d.Font);
+            if (face != null) FontFamily = face; else SetResourceReference(FontFamilyProperty, "BodyFont");
+            ApplyEditorStyle();
             Opacity = mgr.Settings.Opacity / 100.0;
             Shadow.Opacity = mgr.Settings.Shadows ? (Themes.Current.Light ? 0.18 : 0.45) : 0;
 
@@ -215,6 +228,7 @@ namespace KinetikNotes
             editor.TextArea.SelectionBrush = (Brush)FindResource("Selection");
             editor.FontSize = mgr.Settings.FontSize;
             editor.SyntaxHighlighting = MarkdownHighlighting.For(Themes.Current);
+            ApplyEditorStyle();
             editRevision = note.Revision;
             changedElsewhere = false;
             editor.Text = note.Doc.Body;
@@ -277,10 +291,9 @@ namespace KinetikNotes
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
             if (e.Key == Key.Escape) { EndEdit(); e.Handled = true; }
             else if (ctrl && e.Key == Key.S) { autosave.Stop(); Save(); e.Handled = true; }
-            else if (ctrl && e.Key == Key.V && Clipboard.ContainsImage() && editor != null)
+            else if (ctrl && e.Key == Key.V && editor != null && ClipboardHasAttachment())
             {
-                var md = SavePastedImage();
-                if (md != null) { editor.Document.Insert(editor.CaretOffset, md); }
+                PasteAttachment();
                 e.Handled = true;
             }
             else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && editor != null)
@@ -304,37 +317,116 @@ namespace KinetikNotes
             if (editing) return;
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
             if ((e.Key == Key.Enter || e.Key == Key.F2) && !note.Doc.Locked) { BeginEdit(false); e.Handled = true; }
-            else if (ctrl && e.Key == Key.V && Clipboard.ContainsImage() && !note.Doc.Locked)
+            else if (ctrl && e.Key == Key.V && !note.Doc.Locked && ClipboardHasAttachment())
             {
-                var md = SavePastedImage();
-                if (md != null) mgr.Edit(NoteKey, t => t.TrimEnd('\r', '\n') + "\n\n" + md.Trim() + "\n");
+                PasteAttachment();
                 e.Handled = true;
             }
             else if (e.Key == Key.Escape) { mgr.SetVisible(NoteKey, false); e.Handled = true; }
         }
 
-        /// <summary>Saves the clipboard picture into the notes' assets folder and returns the Markdown that shows it.</summary>
-        string? SavePastedImage()
+        // ------------------------------------------------------------------ pictures and files
+
+        static readonly string[] PictureTypes = { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".ico" };
+
+        // A picture on the clipboard counts only when there's no text with it (copying cells from a sheet gives both: paste the text then).
+        static bool ClipboardHasAttachment()
+        {
+            try { return Clipboard.ContainsFileDropList() || (Clipboard.ContainsImage() && !Clipboard.ContainsText()); }
+            catch (System.Runtime.InteropServices.COMException) { return false; }
+        }
+
+        void PasteAttachment()
         {
             try
             {
-                var img = Clipboard.GetImage();
-                if (img == null) return null;
-                var assets = Path.Combine(mgr.Root, "assets");
-                Directory.CreateDirectory(assets);
+                if (Clipboard.ContainsFileDropList()) AddFiles(Clipboard.GetFileDropList().Cast<string>());
+                else if (Clipboard.GetImage() is BitmapSource img) AddPicture(img);
+            }
+            catch (System.Runtime.InteropServices.COMException) { }
+        }
+
+        /// <summary>Puts Markdown into the note: at the caret while editing, else at the end.</summary>
+        void InsertMarkdown(string md)
+        {
+            if (editing && editor != null) editor.Document.Insert(editor.CaretOffset, "\n" + md + "\n");
+            else mgr.Edit(NoteKey, t => t.TrimEnd('\r', '\n') + "\n\n" + md + "\n");
+        }
+
+        string AssetsDir()
+        {
+            var assets = Path.Combine(mgr.Root, "assets");
+            Directory.CreateDirectory(assets);
+            return assets;
+        }
+
+        string Link(string file, bool picture)
+        {
+            var rel = Path.GetRelativePath(Path.GetDirectoryName(note.Path)!, file).Replace('\\', '/');
+            var enc = string.Join("/", rel.Split('/').Select(Uri.EscapeDataString));
+            return picture ? "![](" + enc + ")" : "[" + Path.GetFileName(file).Replace("[", "").Replace("]", "") + "](" + enc + ")";
+        }
+
+        /// <summary>Copies the pictures and files into the notes' assets folder and links them from the note.</summary>
+        public void AddFiles(IEnumerable<string> paths)
+        {
+            if (note.Doc.Locked) return;
+            var md = new System.Text.StringBuilder();
+            try
+            {
+                foreach (var src in paths)
+                {
+                    if (!File.Exists(src)) continue; // folders are skipped
+                    var dir = AssetsDir();
+                    var name = FileNames.Clean(Path.GetFileNameWithoutExtension(src)).Replace(' ', '-');
+                    var ext = Path.GetExtension(src);
+                    var dest = Path.Combine(dir, name + ext);
+                    for (int i = 2; File.Exists(dest); i++) dest = Path.Combine(dir, name + "-" + i + ext);
+                    File.Copy(src, dest);
+                    if (md.Length > 0) md.Append('\n');
+                    md.Append(Link(dest, PictureTypes.Contains(ext.ToLowerInvariant())));
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { mgr.Notify("Couldn't add the file: " + ex.Message); }
+            if (md.Length > 0) InsertMarkdown(md.ToString());
+        }
+
+        public void AddPicture(BitmapSource img)
+        {
+            if (note.Doc.Locked) return;
+            try
+            {
                 var stem = FileNames.Clean(NoteDocument.StemOf(note.Path)).Replace(' ', '-');
-                var file = Path.Combine(assets, stem + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png");
+                var file = Path.Combine(AssetsDir(), stem + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmssfff") + ".png");
                 using (var fs = new FileStream(file, FileMode.CreateNew))
                 {
                     var enc = new PngBitmapEncoder();
                     enc.Frames.Add(BitmapFrame.Create(img));
                     enc.Save(fs);
                 }
-                var rel = Path.GetRelativePath(Path.GetDirectoryName(note.Path)!, file).Replace('\\', '/');
-                return "\n![](" + rel + ")\n";
+                InsertMarkdown(Link(file, true));
             }
-            catch (IOException ex) { mgr.Notify("Couldn't paste the picture: " + ex.Message); return null; }
-            catch (System.Runtime.InteropServices.COMException) { return null; }
+            catch (IOException ex) { mgr.Notify("Couldn't add the picture: " + ex.Message); }
+        }
+
+        void AddFilesDialog()
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = "Add pictures or files to this note" };
+            if (dlg.ShowDialog(this) == true) AddFiles(dlg.FileNames);
+        }
+
+        void Card_DragOver(object sender, DragEventArgs e)
+        {
+            bool ok = !note.Doc.Locked && (e.Data.GetDataPresent(DataFormats.FileDrop) || (e.Data.GetDataPresent(DataFormats.Bitmap) && !e.Data.GetDataPresent(DataFormats.UnicodeText)));
+            e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
+            if (ok) e.Handled = true;
+        }
+
+        void Card_Drop(object sender, DragEventArgs e)
+        {
+            if (note.Doc.Locked) return;
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] files) { AddFiles(files); e.Handled = true; }
+            else if (e.Data.GetDataPresent(DataFormats.Bitmap) && !e.Data.GetDataPresent(DataFormats.UnicodeText) && e.Data.GetData(DataFormats.Bitmap) is BitmapSource img) { AddPicture(img); e.Handled = true; }
         }
 
         // ------------------------------------------------------------------ moving and resizing
@@ -461,24 +553,8 @@ namespace KinetikNotes
             var d = note.Doc;
             var m = new ContextMenu();
             m.Items.Add(Menus.Item("Edit", () => BeginEdit(false), "Enter", enabled: !d.Locked));
-            var colours = new MenuItem { Header = "Colour" };
-            foreach (var c in NoteDocument.Colours)
-            {
-                var name = c;
-                var item = Menus.Item(Palette.Label(c), () => mgr.SetMeta(NoteKey, "color", name == "white" ? null : name), isChecked: (d.Color ?? "white") == c);
-                item.Icon = null;
-                item.Header = new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Children =
-                    {
-                        new Border { Width = 12, Height = 12, Background = Palette.Brush(c), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center },
-                        new TextBlock { Text = Palette.Label(c), VerticalAlignment = VerticalAlignment.Center }
-                    }
-                };
-                colours.Items.Add(item);
-            }
-            m.Items.Add(colours);
+            NoteStyle.AddTo(m, mgr, NoteKey, d);
+            m.Items.Add(Menus.Item("Add picture or file…", AddFilesDialog, "Ctrl+V", enabled: !d.Locked));
             m.Items.Add(Menus.Item("Always on top", () => mgr.SetMeta(NoteKey, "ontop", d.OnTop ? null : "true"), isChecked: d.OnTop));
             m.Items.Add(Menus.Item("Lock", () => mgr.SetMeta(NoteKey, "locked", d.Locked ? null : "true"), isChecked: d.Locked));
             m.Items.Add(new Separator());

@@ -205,6 +205,9 @@ static class Program
         Check(back.Notes.ContainsKey("c.md") && !back.Notes.ContainsKey("a.md"), "rename keeps the place");
         File.WriteAllText(path, "{ broken");
         Check(Json.LoadOrNew<Layout>(path).Notes.Count == 0 && Directory.GetFiles(Path.GetDirectoryName(path)!, "*.unreadable-*").Length == 1, "unreadable file is kept aside");
+        var sd = NoteDocument.Parse("---\ncolor: \"#12AB34\"\nbg: teal\nfont: Georgia\n---\n# T\n", "T");
+        Check(sd.Color == "#12ab34" && sd.Bg == "teal" && sd.Font == "Georgia", "colour, background and font parse");
+        Check(NoteDocument.Parse("---\ncolor: nope\nbg: nope\n---\nx", "T").Color == null, "bad colours ignored");
         var st = new AppSettings { Theme = "Neon", SnapDistance = 500, DefaultColour = "nope" };
         st.Sanitize();
         Check(st.Theme == "Runner dark" && st.SnapDistance == 60 && st.DefaultColour == "white", "settings sanitised");
