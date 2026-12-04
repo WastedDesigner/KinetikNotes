@@ -85,6 +85,8 @@ That writes `KinetikNotes.exe` in this folder. The editor uses [AvalonEdit](http
 - `src/App`: the WPF app. `Theme/Kinetik.xaml` holds the design tokens and control styles; `NoteManager` runs the app; `NoteWindow` is a note on the desktop; `LibraryWindow` is the library; `Panels.cs` has quick note, reminders and attach.
 - `tests/Core.Tests`: checks for the core. Run them on any OS with `dotnet run --project tests/Core.Tests`.
 
+`KinetikNotes.exe --self-test C:\Temp\kn` runs a separate copy against sample notes in that scratch folder: it opens every window, saves screenshots to `shots`, checks editing, ticking, reminders and quick notes, then quits (exit code 0 when everything passes; details in `selftest.log`). It doesn't touch your notes or settings.
+
 `powershell -File package.ps1 -App KinetikNotes` (after the publish above) makes the release zip, checking every file in it against its SHA-256 hash.
 
 ## License
