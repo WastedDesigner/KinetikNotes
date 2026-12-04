@@ -1,4 +1,4 @@
-self-test 3.0.0 2026-12-04T21:50:53
+self-test 3.0.0 2026-12-04T22:12:58
 ok   5 notes loaded (5)
 ok   note windows shown (4)
 ok   due reminder fired
@@ -12,21 +12,34 @@ ok   reminder pop-up open
 shot 07-toast.png 330x220
 ok   tick a task
 ok   tick written to the file
-shot 08-editing.png 300x209
+shot 08-editing.png 320x229
 ok   save body keeps front matter
 ok   weekly reminder moved on
 ok   pop-up closed
 ok   quick note saved with reminder
 shot 09-desktop-after.png 1022x465
-shot theme-runner-dark-desktop.png 1022x465
+ok   pinned to the left edge, tucked away
+ok   rolls out from the left edge
+shot 10-pinned-left.png 330x258
+ok   pinned to the right edge, tucked away
+ok   rolls out from the right edge
+shot 10-pinned-right.png 330x258
+ok   pinned to the top edge, tucked away
+ok   rolls out from the top edge
+shot 10-pinned-top.png 320x268
+ok   pinned to the bottom edge, tucked away
+ok   rolls out from the bottom edge
+shot 10-pinned-bottom.png 320x268
+ok   unpinned
+shot theme-runner-dark-desktop.png 1064x760
 shot theme-runner-dark-library.png 1044x788
-shot theme-runner-light-desktop.png 1022x465
+shot theme-runner-light-desktop.png 1064x760
 shot theme-runner-light-library.png 1044x788
-shot theme-runner-cyan-desktop.png 1022x465
+shot theme-runner-cyan-desktop.png 1064x760
 shot theme-runner-cyan-library.png 1044x788
-shot theme-signal-dark-desktop.png 1022x465
+shot theme-signal-dark-desktop.png 1064x760
 shot theme-signal-dark-library.png 1044x788
-shot theme-signal-light-desktop.png 1022x465
+shot theme-signal-light-desktop.png 1064x760
 shot theme-signal-light-library.png 1044x788
 ok   themes applied in turn
 PASS
