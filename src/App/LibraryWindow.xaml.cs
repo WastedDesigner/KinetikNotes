@@ -154,7 +154,7 @@ namespace KinetikNotes
             var place = mgr.Place(n.Key);
             bool sel = n.Key.Equals(selected, StringComparison.OrdinalIgnoreCase);
             var g = new Grid { MinHeight = 56 };
-            foreach (var w in new[] { 44.0, -1, 140, 72 })
+            foreach (var w in new[] { 44.0, -1, 180, 72 })
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = w < 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
 
             var idx = new TextBlock { Text = place.Number.ToString("00"), Style = (Style)FindResource("Mono"), Foreground = sel ? R("AccentText") : R("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };

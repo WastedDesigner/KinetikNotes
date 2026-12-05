@@ -87,7 +87,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="44"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="180"/>
                         <ColumnDefinition Width="72"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="N°" Style="{StaticResource Mono}" VerticalAlignment="Center" Margin="8,0,0,0"/>
