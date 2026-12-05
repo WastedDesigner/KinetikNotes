@@ -100,8 +100,8 @@ namespace KinetikNotes
                 Shot(w, "08-editing.png", "Desktop");
                 w.EndEdit();
 
-                mgr.SaveBody("Must have.md", mgr.Get("Must have.md")!.Revision, "# Must have\n\n- edited by self-test\n");
-                Check(File.ReadAllText(mgr.Get("Must have.md")!.Path).Contains("edited by self-test") && File.ReadAllText(mgr.Get("Must have.md")!.Path).Contains("color: orange"), "save body keeps front matter");
+                mgr.SaveBody("Must have.md", mgr.Get("Must have.md")!.Revision, "# Must have\n\n- Snap to edges + notes\n- **Markdown** + checklists\n- Paste `screenshots`\n- Tray + hotkeys\n- Drop in pictures and files\n");
+                Check(File.ReadAllText(mgr.Get("Must have.md")!.Path).Contains("Drop in pictures") && File.ReadAllText(mgr.Get("Must have.md")!.Path).Contains("color: orange"), "save body keeps front matter");
 
                 // Reminder completion moves a weekly reminder on a week.
                 mgr.CompleteReminder("Send invoice.md");
@@ -125,7 +125,10 @@ namespace KinetikNotes
                 {
                     pinned.Dock(where);
                     await Task.Delay(500);
-                    var wa = SystemParameters.WorkArea;
+                    // The work area of the screen the note is on (not always the primary one).
+                    var sw = System.Windows.Forms.Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(pinned).Handle).WorkingArea;
+                    var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(pinned);
+                    var wa = new Rect(sw.X / dpi.DpiScaleX, sw.Y / dpi.DpiScaleY, sw.Width / dpi.DpiScaleX, sw.Height / dpi.DpiScaleY);
                     bool flush = where switch
                     {
                         "left" => Math.Abs(pinned.Left - wa.Left) < 2,
