@@ -33,7 +33,7 @@ namespace KinetikNotes
             new Theme { Name = "Runner dark", P = P(C(18,22,24), C(12,17,19), C(27,32,34), C(40,47,49), C(31,37,39), C(75,88,91), C(247,247,242), C(176,190,192)),
                 Accent = C(255,242,0), AccentText = C(255,242,0), Highlight = C(0,235,230), Display = RunnerDisplay, Title = RunnerTitle, Body = RunnerBody, Label = RunnerLabel },
             new Theme { Name = "Runner light", Light = true, P = P(C(244,244,242), C(244,244,242), C(255,255,255), C(225,227,225), C(235,237,235), C(145,152,151), C(10,10,10), C(76,85,85)),
-                Accent = C(255,242,0), AccentText = C(0,112,119), Highlight = C(0,112,119), Display = RunnerDisplay, Title = RunnerTitle, Body = RunnerBody, Label = RunnerLabel },
+                Accent = C(0,150,220), AccentText = C(0,112,176), Highlight = C(0,112,176), Display = RunnerDisplay, Title = RunnerTitle, Body = RunnerBody, Label = RunnerLabel },
             new Theme { Name = "Runner cyan", P = P(C(10,29,44), C(10,25,39), C(15,41,56), C(22,56,69), C(18,45,59), C(48,106,119), C(233,249,250), C(157,198,208)),
                 Accent = C(0,235,230), AccentText = C(0,235,230), Highlight = C(255,242,0), Display = RunnerDisplay, Title = RunnerTitle, Body = RunnerBody, Label = RunnerLabel },
             new Theme { Name = "Signal dark", P = P(C(18,18,18), C(18,18,18), C(24,24,24), C(40,40,40), C(36,36,36), C(85,85,85), C(242,240,234), C(170,170,170)),
